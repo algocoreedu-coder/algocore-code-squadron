@@ -42,10 +42,11 @@ export function createClassroom({$,dialog,btn,toast,esc,close,run}){
     <p>Tối đa 3 lượt/ngày trên trình duyệt này. Chạy kiểm thử trên máy được dùng không giới hạn.</p>
     <div id="pinmsg" role="alert" class="warn"></div>
     <div class="actions"><button type="submit" class="primary">Gửi bài để chấm</button><button type="button" data-act="dismiss">Huỷ</button></div></form>`)
+   $('#pin').oninput=()=>{$('#pinmsg').textContent=''}
    $('#reviewform').onsubmit=e=>{
      e.preventDefault()
      const value=$('#pin').value.toUpperCase().replace(/[-\s]/g,'')
-     if(!/^[A-Z2-9]{12}$/.test(value)){$('#pinmsg').textContent='Mã lớp gồm 12 chữ hoặc số từ 2 đến 9.';return}
+     if(!/^[A-Z2-9]{12}$/.test(value)){$('#pinmsg').textContent='Nhập đủ 12 ký tự. Chỉ dùng chữ cái A–Z và số 2–9, có thể thêm dấu gạch ngang.';return}
      pin=value;close();run(true)
    }
    $('#pin').focus()
