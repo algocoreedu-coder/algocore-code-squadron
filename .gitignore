@@ -1,0 +1,11 @@
+# Publish the static student application only.
+/*
+!/.gitignore
+!/README.md
+!/docs/
+.env*
+*.log
+node_modules/
+*.local
+*.key
+.DS_Store
