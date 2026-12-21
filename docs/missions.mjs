@@ -17,7 +17,7 @@ export function accepts(q,input){
 }
 
 // Original exercises. Each gap has a constrained answer format and optional aliases.
-export const missions=[
+const originals=[
 {title:"Bakery orders",topic:"Total & average",icon:"bread",colour:"#ffc474",marks:8,group:"Paper 2",
 story:"A bakery stores the number of unsold loaves for seven days in Unsold[1:7]. The manager reduces next week’s order only if the daily mean is greater than 12. Include days with zero unsold loaves.",
 sample:"Day        1   2   3   4   5   6   7\nUnsold    11  18   0  14   9  20  15",
@@ -242,11 +242,15 @@ gap("Average is a whole number. Distinction starts at 70. Merit covers 55 to 69 
 ]}
 ]
 
-// Transfer practice uses new data, linked to the matching original programming lab.
-export const rounds=[...missions,
-{title:"Solar readings",topic:"Mean with missing data",group:"Vận dụng",icon:"bread",colour:"#ffc474",labId:0,rank:2,
-story:"A solar station logs six hourly readings. A missing reading is stored as -1. Zero is a valid reading. Calculate the mean of valid readings only, or report that none were recorded.",
+// Each stable index identifies one gap set, programming task, saved draft and AI review.
+export const bonusStart=originals.length
+export const missions=[...originals,
+{title:"Solar readings",topic:"Mean with missing data",group:"Vận dụng",icon:"bread",colour:"#ffc474",rank:2,
+story:"A solar station logs six hours of output in Energy[1:6]. Each integer is the energy generated in watt-hours. The value -1 means the reading is missing. All other values are non-negative. Zero is a valid reading.",
 sample:"Hour     1   2   3   4   5   6\nEnergy   0  12  -1   9   0  15",
+tasks:["Use a loop to find the total energy and the number of valid readings. Exclude missing readings from both results.","If any readings are valid, calculate their mean and round it to one decimal place. Otherwise display \"No data\" without dividing by zero."],
+output:"Total energy, valid count, then the rounded mean or \"No data\". If all six readings are missing, output 0, 0, \"No data\".",
+example:"36, 5, 7.2",
 debrief:["Why is a missing hour different from an hour with zero energy?","Số 0 vẫn tính vào mẫu số. Dữ liệu thiếu thì không cộng và không đếm."],
 questions:[
 gap("Energy[1:6] = [0, 12, -1, 9, 0, 15]. Values are non-negative except for -1, which means missing.",
@@ -280,9 +284,12 @@ gap("Energy[1:6] = [0, 12, -1, 9, 0, 15]. Ignore -1 and keep both zeros. Total a
  "Cộng các số hợp lệ rồi chia cho số lần đo hợp lệ.",
  "Tổng là 36 và có 5 lần đo hợp lệ. 36 / 5 = 7,2.")
 ]},
-{title:"Parcel weights",topic:"Two limits & percentages",group:"Vận dụng",icon:"rice",colour:"#6ee8ca",labId:1,rank:3,
-story:"A depot checks parcels in batches of eight. Accept weights from 20 to 30 kg inclusive. Recheck the batch if at least 25% of its parcels are outside the limits.",
+{title:"Parcel weights",topic:"Two limits & percentages",group:"Vận dụng",icon:"rice",colour:"#6ee8ca",rank:3,
+story:"A depot stores the whole-number weights in kilograms of eight parcels in Weight[1:8]. A parcel is acceptable from 20 to 30 kg inclusive. All other parcels are rejected.",
 sample:"Index    1  2  3  4  5  6  7  8\nWeight  19 20 30 31 25 21 30 20",
+tasks:["Loop through the batch and count acceptable and rejected parcels.","Calculate the percentage rejected on a scale of 0 to 100. If at least 25% are rejected, output \"Recheck\". Otherwise output \"Release\"."],
+output:"Accepted count, rejected count, rejection percentage without a % symbol, then the decision.",
+example:"6, 2, 25, \"Recheck\"",
 debrief:["Does a batch with exactly two rejected parcels need a recheck?","Có. Hai trong tám kiện là 25%. Quy tắc lấy cả trường hợp bằng ngưỡng."],
 questions:[
 gap("Weight[I] is in kg. A parcel is rejected if it weighs less than 20 kg or more than 30 kg. Bad counts rejected parcels.",
@@ -316,9 +323,12 @@ gap("Rate is the percentage rejected. Recheck a batch when at least 25% are reje
  "Cụm at least có bao gồm đúng 25% không?",
  "Dùng >= 25. Lô có 2 trên 8 kiện bị loại phải được kiểm tra lại.")
 ]},
-{title:"Drone trials",topic:"Extremes & last ties",group:"Vận dụng",icon:"cold",colour:"#82c7ff",labId:2,rank:3,
-story:"Six drones complete a distance trial. The judge wants the last trial to achieve the longest distance and the first trial to achieve the shortest distance.",
+{title:"Drone trials",topic:"Extremes & last ties",group:"Vận dụng",icon:"cold",colour:"#82c7ff",rank:3,
+story:"Distance[1:6] contains the distances, in whole metres, of six successive drone trials. An index is the trial number. More than one trial may give the same result.",
 sample:"Trial       1   2   3   4   5   6\nDistance   42  65  38  65  51  38",
+tasks:["Find the longest distance and the LAST trial number that achieved it. Find the shortest distance and the FIRST trial number that achieved it.","Calculate the range (longest minus shortest). Count every trial tied for the longest distance, including the winning trial. Use loops and keep the original trial order."],
+output:"Longest distance, last longest index, shortest distance, first shortest index, range, then the number of longest trials.",
+example:"65, 4, 38, 3, 27, 2",
 debrief:["Why does the longest distance use a different comparison from the shortest distance?","Đề yêu cầu giữ lần cuối cho cực đại và lần đầu cho cực tiểu, do đó phải xử lý trường hợp bằng nhau khác nhau."],
 questions:[
 gap("Distance[1:6] holds distances in metres. BestPos is an index. At the start only the first trial has been processed.",
@@ -352,9 +362,13 @@ gap("Distance[1:6] = [42, 65, 38, 65, 51, 38]. BestPos = 4 and ShortPos = 3.",
  "Tra giá trị ở từng vị trí trước khi trừ.",
  "Distance[4] - Distance[3] = 65 - 38 = 27 m.")
 ]},
-{title:"Library shelves",topic:"First match & duplicates",group:"Vận dụng",icon:"race",colour:"#ff9581",labId:3,rank:4,
-story:"A library stores one book code and one shelf number for each copy. Copies of the same book share a code. Find the first copy or count all copies, depending on the enquiry.",
+{title:"Library shelves",topic:"First match & duplicates",group:"Vận dụng",icon:"race",colour:"#ff9581",rank:4,
+story:"A library stores six copies of books. Book[1:6] holds unsorted integer book codes and Shelf[1:6] holds integer shelf numbers. At index I, both entries describe the same copy. Codes can repeat.",
 sample:"Index    1   2   3   4   5   6\nBook    42  17  42   9  17  42\nShelf    8   4   6   1   7   3",
+input:"Target = 17",
+tasks:["INPUT one integer Target. Make one linear pass through Book from index 1 to index 6. Use a Boolean variable named Found.","Record the index of the first match and its shelf number. Count all copies of Target, including non-adjacent copies.","If the code is absent, output only \"No copy\" once after the loop. Never access a shelf using index 0."],
+output:"For a match, output first index, shelf at that index, then total copies. Otherwise output \"No copy\".",
+example:"2, 4, 2",
 debrief:["Why must counting copies continue after the first match?","Các bản sao có thể nằm cách nhau. Dừng ngay khi tìm thấy sẽ bỏ sót những bản còn lại."],
 questions:[
 gap("Book[1:6] = [42, 17, 42, 9, 17, 42]. Target is a book code. Search from index 1 until the first match or the end.",
@@ -388,9 +402,13 @@ gap("Found starts FALSE and changes to TRUE only on a match. Print the absence m
  "Điều kiện cần đúng khi cờ Found vẫn tắt.",
  "NOT Found chỉ đúng nếu chưa gặp bản nào. Đặt thông báo ngoài vòng lặp để chỉ in một lần.")
 ]},
-{title:"Cargo codes",topic:"Descending binary search",group:"Mở rộng",icon:"ticket",colour:"#c8acff",labId:4,rank:5,
-story:"Eight unique cargo codes are in descending order. Use inclusive indices Left and Right and choose the lower middle position with DIV. This is an extension exercise.",
+{title:"Cargo codes",topic:"Descending binary search",group:"Mở rộng",icon:"ticket",colour:"#c8acff",rank:5,
+story:"Code[1:8] contains eight distinct integer cargo codes sorted in descending order. An operator needs the position of a given code. This binary search is an extension exercise.",
 sample:"Index    1   2   3   4   5   6   7   8\nCode    98  87  76  64  53  42  31  20",
+input:"Target = 31",
+tasks:["INPUT one integer Target. Use a Boolean variable named Found and inclusive bounds Left = 1 and Right = 8.","Use binary search with DIV(Left + Right, 2) for the lower middle index. On a mismatch, discard the middle index and the half that cannot contain the target.","Stop on a match or an empty interval. Check a single remaining candidate before reporting failure."],
+output:"If found, output Target followed by its 1-based index. Otherwise output only \"Not found\".",
+example:"31, 7",
 debrief:["What changes when a binary search uses descending order?","Biên vẫn là chỉ số. Mã lớn hơn nằm ở bên trái nên phải đổi hướng loại nửa mảng."],
 questions:[
 gap("Code[1:8] = [98, 87, 76, 64, 53, 42, 31, 20]. Left = 1 and Right = 8. DIV returns the integer quotient.",
@@ -424,9 +442,12 @@ gap("Search for 50 in descending codes [98, 87, 76, 64, 53, 42, 31, 20]. Left = 
  "Mã cần tìm nhỏ hơn 53 nên chỉ có thể ở bên phải.",
  "Left = 5 + 1 = 6. Left vượt Right nên mã 50 không có trong mảng.")
 ]},
-{title:"Team scoreboard",topic:"2D arrays by column",group:"Vận dụng",icon:"class",colour:"#f3df78",labId:5,rank:5,
-story:"A contest stores points in Score[round, team]. Each column is one team. Sum each column separately and count teams whose total reaches 20 points.",
+{title:"Team scoreboard",topic:"2D arrays by column",group:"Vận dụng",icon:"class",colour:"#f3df78",rank:5,
+story:"A contest supplies positive integers RoundCount and TeamCount and a two-dimensional array Score[1:RoundCount, 1:TeamCount]. Score[R, T] gives the non-negative integer points scored by team T in round R. The numbers of teams and rounds can differ.",
 sample:"Round   Team 1   Team 2   Team 3\n1            8       10        7\n2            6        5        5\n3            9        5        6",
+tasks:["Use nested loops to calculate a separate total for every team across all rounds. Output the team number and its total in ascending team-number order.","Count the teams scoring at least 20 points in total. Output this count once after processing all teams. Use the supplied dimensions for every data set."],
+output:"For each team, output its number then its total. Finally output the number of qualifying teams.",
+example:"1, 23\n2, 20\n3, 18\n2",
 debrief:["Which variable resets for each team and which one keeps its value across teams?","Total phải đặt lại cho từng cột. Qualified được khởi tạo một lần trước vòng lặp đội."],
 questions:[
 gap("Score[1:RoundCount, 1:TeamCount] stores rounds in rows and teams in columns. Process one complete team at a time. Either size may vary.",
@@ -461,3 +482,4 @@ gap("Team totals in order are 23, 20 and 18. Qualified starts at 0 and increases
  "23 và 20 đạt, 18 chưa đạt. Kết quả là 2 đội.")
 ]}
 ]
+export {missions as rounds}

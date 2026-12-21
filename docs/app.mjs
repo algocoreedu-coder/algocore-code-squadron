@@ -1,5 +1,5 @@
 import {createClassroom} from './classroom.mjs'
-import {missions,rounds,accepts} from './missions.mjs'
+import {missions,rounds,bonusStart,accepts} from './missions.mjs'
 import {panorama,sprite} from './art.mjs'
 import {Flight} from './flight.mjs'
 const $=s=>document.querySelector(s), main=$('#main'), modal=$('#modal')
@@ -74,19 +74,19 @@ function home(){
  main.innerHTML=`<section class="hero"><canvas aria-hidden="true" id="sky"></canvas><div class="hero-copy">
    <div class="kicker">IGCSE &nbsp; / &nbsp; PAPER 2 &nbsp; • &nbsp; ALGORITHMS</div>
    <h1>CODE <em>SQUADRON</em></h1>
-   <p>12 chặng · ${totalGaps} câu điền mã · 6 bài tự viết. Bay ôn 30 phút qua 4 chặng đầu hoặc chọn chặng để luyện riêng.</p>
+   <p>12 chặng · ${totalGaps} câu điền mã · ${missions.length} bài tự viết. Bay ôn 30 phút qua 4 chặng đầu hoặc chọn chặng để luyện riêng.</p>
    <div class="actions">${btn('campaign','▶ &nbsp; '+(target?'Tiếp chặng '+pad(target+1):'Bay ôn 30 phút'),'primary',target)}${btn('extra','Chặng 07–12 ↓')}${btn('choose','&lt;/&gt; &nbsp; Tự viết mã')}</div>
  </div></section>
  <div class="titleline"><div class="row"><h2>Chọn nhiệm vụ</h2><span class="subtle">${data.tracks.reduce((a,t)=>a+count(t),0)} / ${totalGaps} câu</span></div>
  <div class="row"><label for="level" class="minor">Độ khó khi bay</label><select id="level">${['Luyện tập','Tiêu chuẩn','Thử thách'].map((s,k)=>'<option value="'+k+'" '+(data.level===k?'selected':'')+'>'+s+'</option>').join('')}</select></div></div>
  <section class="missions">${rounds.map((m,i)=>{
    const t=data.tracks[i]
-   return `${i===missions.length?'</section><div class="titleline" id="extra" tabindex="-1"><h2>Chặng 07–12 · Vận dụng</h2><span class="minor">Dữ liệu mới · 6 câu mỗi chặng · Có thể bay liên tiếp</span></div><section class="missions">':''}<article class="card ${t.boss?'done':''}"><div class="row"><canvas class="glyph" aria-hidden="true" width="54" height="54"></canvas>
+   return `${i===bonusStart?'</section><div class="titleline" id="extra" tabindex="-1"><h2>Chặng 07–12 · Vận dụng</h2><span class="minor">Dữ liệu mới · 6 câu mỗi chặng · Có thể bay liên tiếp</span></div><section class="missions">':''}<article class="card ${t.boss?'done':''}"><div class="row"><canvas class="glyph" aria-hidden="true" width="54" height="54"></canvas>
     <div class="info"><div class="kicker" style="color:${m.colour}">${pad(i+1)} / ${m.group}${t.boss?' · ★':''}</div>
     <h3>${m.title}</h3><div class="desc">${m.topic}</div></div>
     ${btn('fly','▶','icon',i)}</div>
     <div class="row">${segments(t)}<span class="small">${count(t)}/6</span></div>
-    <div class="tabs">${btn('practice','Điền mã','',i)}${m.labId==null?btn('lab',t.total?'Test '+t.pass+'/'+t.total:t.draft?'Viết tiếp':'Tự viết mã','',i):btn('lab','Bài gốc '+pad(m.labId+1),'',m.labId)}</div>
+    <div class="tabs">${btn('practice','Điền mã','',i)}${btn('lab',t.total?'Test '+t.pass+'/'+t.total:t.draft?'Viết tiếp':'Tự viết mã','',i)}</div>
    </article>`
  }).join('')}</section>
  <div class="between endnote wrap"><span>Mảng bắt đầu từ 1 &nbsp;·&nbsp; Đề tiếng Anh &nbsp;·&nbsp; Phản hồi tiếng Việt</span><span id="class-info">${classroom.footer()}</span></div>`
@@ -94,14 +94,14 @@ function home(){
  document.querySelectorAll('.card').forEach((e,i)=>{
    const m=rounds[i]
    sprite(e.querySelector('canvas').getContext('2d'),m.icon,27,27,4,m.colour)
-   e.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-label',j===2&&m.labId!=null?'Tự viết mã · '+missions[m.labId].title:['Bay','Điền mã','Tự viết mã'][j]+' · '+m.title))
+   e.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-label',['Bay','Điền mã','Tự viết mã'][j]+' · '+m.title))
  })
  $('#level').onchange=e=>{data.level=Number(e.target.value);save()}
 }
 function help(){
  const resume=flight?.live
  if(resume)flight.freeze()
- dialog('Cách chơi',`<p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Chặng 05–06 dành cho tìm kiếm nhị phân và bảng điểm. Chặng 07–12 có sáu tình huống mới. Bấm ▶ ở chặng 07 để bay liên tiếp qua nhóm này hoặc chọn Điền mã để ôn trực tiếp. Nút Bài gốc dẫn tới đề tự viết cùng chủ đề.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
+ dialog('Cách chơi',`<p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Chặng 05–06 dành cho tìm kiếm nhị phân và bảng điểm. Chặng 07–12 có sáu tình huống mới. Bấm ▶ ở chặng 07 để bay liên tiếp qua nhóm này hoặc chọn Điền mã để ôn trực tiếp. Mỗi chặng có đề tự viết riêng. Chọn Tự viết mã để làm bài và kiểm tra trên máy hoặc chấm bằng AI qua mã lớp.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
  <p><b>Lái máy bay</b> bằng phím mũi tên, WASD hoặc kéo trên vùng biển. Game tự bắn, có thể tắt và giữ Space. P hoặc Esc để tạm dừng. Nhặt dấu + để mở câu hỏi. Nếu bỏ lỡ, game vẫn dừng để ôn.</p>
  <p>Mỗi câu đúng lần đầu nâng thêm một luồng đạn, tối đa 5. Đúng 5 câu liên tiếp thêm một mạng. Trúng đạn mất một mạng và trở lại 1 luồng. Đạt ít nhất 5/6 lần đầu sẽ gặp boss tiêu chuẩn. Có thể đấu lại boss mà không mất bài làm.</p>
  <p><b>Đấu boss</b> &nbsp; Phá cả hai ụ súng màu vàng ở cánh để mở khóa lõi. Khi hai dấu ngắm màu cam xuất hiện cạnh máy bay, hãy đổi vị trí. Từ chặng 3, khi thấy vạch đứt và dấu chấm than, hãy bay ngang ra khỏi vùng ngắm trước khi tia đỏ bắn xuống.</p>
@@ -127,13 +127,15 @@ function download(){
  link.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));link.download='Code-Squadron.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 function brief(m){
- return `<section lang="en" class="brief panel"><div class="between"><div class="kicker">${m.group} · ${m.marks} marks</div><span class="subtle">1-based</span></div>
- <p>${esc(m.story)}</p><pre>${esc(m.sample)}</pre>
+ return `<section lang="en" class="brief panel"><div class="between"><div class="kicker">${m.group} · ${m.marks?m.marks+' marks':'Practice Q'+pad(id+1)}</div><span class="subtle">1-based</span></div>
+ <p>${esc(m.story)}</p>
+ ${m.example?'<h3>Example data</h3>':''}<pre>${esc(m.sample)}${m.input?'\n\nINPUT   '+esc(m.input):''}</pre>
  <h3>Write pseudocode</h3><ol>${m.tasks.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>
  <p class="tip"><b>Output order for tests</b><br>${esc(m.output)}</p>
+ ${m.example?'<h3>Example output</h3><pre>'+esc(m.example)+'</pre><p>Write a general solution. The tests use different data.</p>':''}
  <p>Use the given array names. Add comments. Do not enter the array data.</p>
  <details lang="vi"><summary>Cú pháp và cách chạy</summary>
- <p>Đây là phần viết chương trình. Số điểm ghi trên đề là của cả câu gốc. Kiểm thử tự động đối chiếu đầu ra theo thứ tự quy định, không phải điểm thi.</p>
+ <p>Đây là phần viết chương trình. Các đề Practice là bài luyện tập của AlgoCore. Kiểm thử tự động đối chiếu đầu ra theo thứ tự quy định, không phải điểm thi.</p>
  <p>Mỗi lệnh một dòng. Dùng dấu nháy kép cho chuỗi, <code>//</code> cho ghi chú, <code>←</code> hoặc <code>&lt;-</code> cho phép gán. Biến số đơn được tạo khi gán. Mảng cho sẵn chỉ đọc, từ vị trí 1.</p>
  <pre>DECLARE X : INTEGER\nX ← 0\nFOR I ← 1 TO N\n    X ← X + A[I]\nNEXT I\nOUTPUT X</pre>
  <p>Hỗ trợ IF / THEN / ELSE / ENDIF lồng nhau, FOR / NEXT, WHILE / ENDWHILE, REPEAT / UNTIL, INPUT, OUTPUT, AND, OR, NOT, DIV, MOD, ROUND, INT, ABS. Chưa có PROCEDURE, FUNCTION hoặc CASE.</p>
@@ -303,7 +305,7 @@ function win(){
  track().boss=true;save();sound('win');summary(true)
 }
 function summary(won){
- const s=session,m=rounds[id],follow=mode==='fly'&&id>=missions.length&&id+1<rounds.length
+ const s=session,m=rounds[id],follow=mode==='fly'&&id>=bonusStart&&id+1<rounds.length
  const next=mode==='campaign'&&id<3||follow
  const nextGap=mode==='practice'&&id+1<rounds.length
  const explain=m.debrief??debrief[id]
@@ -313,7 +315,7 @@ function summary(won){
   <p>Đúng ngay lần đầu <b>${s.first}/${s.questions.length}</b>. Tổng số câu đã tự giải trong chặng <b>${count(track())}/6</b>.</p>${segments(track())}
   ${s.wrong.length?'<p>Cần ôn lại</p><ul>'+s.wrong.map(k=>'<li>'+esc(rounds[id].questions[k].why)+'</li>').join('')+'</ul>':'<p class="good">Đã đúng trọn lượt này.</p>'}
   ${won?'<div class="tip"><b>Ôn 1:1 · 2 phút</b><p lang="en">'+esc(explain[0])+'</p><details><summary>Kiểm tra cách giải thích</summary>'+esc(explain[1])+'</details></div><br>':''}
-  <div class="actions">${next?btn('advance','Chặng kế tiếp →','primary'):''}${nextGap?btn('practice','Điền mã '+pad(id+2)+' →','primary',id+1):''}${btn('lab',m.labId==null?'Tự viết mã':'Bài gốc '+pad(m.labId+1),next||nextGap?'':'primary',m.labId??id)}${s.wrong.length?btn('review','Luyện lại','',id):''}${btn('home','Về căn cứ')}</div>`,home)
+  <div class="actions">${next?btn('advance','Chặng kế tiếp →','primary'):''}${nextGap?btn('practice','Điền mã '+pad(id+2)+' →','primary',id+1):''}${btn('lab','Tự viết mã',next||nextGap?'':'primary',id)}${s.wrong.length?btn('review','Luyện lại','',id):''}${btn('home','Về căn cứ')}</div>`,home)
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
