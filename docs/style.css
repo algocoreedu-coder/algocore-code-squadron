@@ -121,6 +121,12 @@ details{margin-top:8px}
 .side .actions{margin-top:20px}
 .side button{flex:auto}
 hr{height:1px;background:#304863;border:0;margin:18px 0}
+.given{background:#152f46;border-left:3px solid var(--mint);border-radius:4px 10px 10px 4px;padding:10px 14px;margin:12px 0}
+.given .kicker{color:var(--mint);font-size:11px}
+#given{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e1f2ff;font:14px/1.55 var(--mono)}
+#prompt{font-weight:600;line-height:1.5}
+#gap+details{margin-top:14px}
+#extra{scroll-margin-top:16px}
 .gapcode{white-space:pre-wrap;line-height:2;overflow-wrap:anywhere;font-size:16px}
 #blank{max-width:100%;border:0;border-bottom:2px solid var(--mint);border-radius:4px 4px 0 0;background:#1c4251;text-align:center;font-family:var(--mono);padding:1px 5px;min-width:74px;line-height:1.7}
 #blank:disabled{color:#cffce8}
@@ -145,7 +151,7 @@ th{color:var(--muted);font-size:13px}
  .actions button{padding:11px 12px;font-size:14px}.titleline{margin-top:18px}
  .lab{display:block}.lab .brief{margin-bottom:12px;padding:16px}.flight{display:flex;flex-direction:column;align-items:center;gap:12px}
  .playbox{width:min(100%,calc((100dvh - 188px)*.6667))}.side{width:100%;padding:13px 16px}.side h2{font-size:19px;margin-bottom:8px}.side p{font-size:14px;margin:8px 0}.side .actions{margin-top:9px}
- dialog{padding:18px}.card .tabs{flex-wrap:wrap}.card .row{gap:9px}.card .glyph{width:44px;height:44px}
+ dialog{padding:16px}.given{padding:9px 10px}#given{font-size:13px}.gapcode{font-size:14px;line-height:1.75;padding:10px}#blank{font-size:16px}#prompt{font-size:15px}.card .tabs{flex-wrap:wrap}.card .row{gap:9px}.card .glyph{width:44px;height:44px}
  .card h3{font-size:16px}.card .desc{font-size:13px}.card button{font-size:13px}
  #code,#lines{font-size:16px}.titleline h2{font-size:21px}
 }

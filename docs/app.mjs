@@ -1,15 +1,22 @@
 import {createClassroom} from './classroom.mjs'
-import {missions} from './missions.mjs'
+import {missions,rounds,accepts} from './missions.mjs'
 import {panorama,sprite} from './art.mjs'
 import {Flight} from './flight.mjs'
 const $=s=>document.querySelector(s), main=$('#main'), modal=$('#modal')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pad=i=>String(i).padStart(2,'0')
 const btn=(a,t,cls='',id='')=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+id+'">'+t+'</button>'
-const fresh=()=>({level:1,sound:false,tracks:missions.map(()=>({done:[],first:[],draft:'',boss:false,pass:0,total:0}))})
+const totalGaps=rounds.reduce((n,m)=>n+m.questions.length,0)
+const fresh=()=>({level:1,sound:false,tracks:rounds.map(()=>({done:[],first:[],draft:'',boss:false,pass:0,total:0}))})
 let data=fresh(), mode='home',id=0,session=null,flight=null,closeAction=null,timeToast,requests=0,soundContext
 const cache='algocore-code-squadron-0478-v1'
-try{const saved=JSON.parse(localStorage.getItem(cache));if(saved?.tracks?.length===6)data=saved}catch{}
+try{
+ const saved=JSON.parse(localStorage.getItem(cache))
+ // Stable indices keep six-round saves, original lab drafts and first attempts intact.
+ if(Array.isArray(saved?.tracks)&&saved.tracks.length<=rounds.length){
+   data={...data,...saved,tracks:data.tracks.map((t,i)=>({...t,...saved.tracks[i]}))}
+ }
+}catch{}
 function track(){return data.tracks[id]}
 function save(){try{localStorage.setItem(cache,JSON.stringify(data))}catch{toast('Trình duyệt không lưu được tiến độ. Hãy sao chép mã trước khi thoát.')}}
 function toast(s){clearTimeout(timeToast);$('#toast').textContent=s;timeToast=setTimeout(()=>$('#toast').textContent='',3300)}
@@ -67,38 +74,38 @@ function home(){
  main.innerHTML=`<section class="hero"><canvas aria-hidden="true" id="sky"></canvas><div class="hero-copy">
    <div class="kicker">IGCSE &nbsp; / &nbsp; PAPER 2 &nbsp; • &nbsp; ALGORITHMS</div>
    <h1>CODE <em>SQUADRON</em></h1>
-   <p>Bay qua 4 chặng, giải 24 câu điền mã và hạ boss. Hoặc tự viết pseudocode từ đầu cho từng đề.</p>
-   <div class="actions">${btn('campaign','▶ &nbsp; '+(target?'Tiếp chặng '+pad(target+1):'Bay ôn 30 phút'),'primary',target)}${btn('choose','&lt;/&gt; &nbsp; Tự viết mã')}</div>
+   <p>12 chặng · ${totalGaps} câu điền mã · 6 bài tự viết. Bay ôn 30 phút qua 4 chặng đầu hoặc chọn chặng để luyện riêng.</p>
+   <div class="actions">${btn('campaign','▶ &nbsp; '+(target?'Tiếp chặng '+pad(target+1):'Bay ôn 30 phút'),'primary',target)}${btn('extra','Chặng 07–12 ↓')}${btn('choose','&lt;/&gt; &nbsp; Tự viết mã')}</div>
  </div></section>
- <div class="titleline"><div class="row"><h2>Chọn nhiệm vụ</h2><span class="subtle">${data.tracks.reduce((a,t)=>a+count(t),0)} / 36 câu</span></div>
+ <div class="titleline"><div class="row"><h2>Chọn nhiệm vụ</h2><span class="subtle">${data.tracks.reduce((a,t)=>a+count(t),0)} / ${totalGaps} câu</span></div>
  <div class="row"><label for="level" class="minor">Độ khó khi bay</label><select id="level">${['Luyện tập','Tiêu chuẩn','Thử thách'].map((s,k)=>'<option value="'+k+'" '+(data.level===k?'selected':'')+'>'+s+'</option>').join('')}</select></div></div>
- <section class="missions">${missions.map((m,i)=>{
+ <section class="missions">${rounds.map((m,i)=>{
    const t=data.tracks[i]
-   return `<article class="card ${t.boss?'done':''}"><div class="row"><canvas class="glyph" aria-hidden="true" width="54" height="54"></canvas>
+   return `${i===missions.length?'</section><div class="titleline" id="extra" tabindex="-1"><h2>Chặng 07–12 · Vận dụng</h2><span class="minor">Dữ liệu mới · 6 câu mỗi chặng · Có thể bay liên tiếp</span></div><section class="missions">':''}<article class="card ${t.boss?'done':''}"><div class="row"><canvas class="glyph" aria-hidden="true" width="54" height="54"></canvas>
     <div class="info"><div class="kicker" style="color:${m.colour}">${pad(i+1)} / ${m.group}${t.boss?' · ★':''}</div>
     <h3>${m.title}</h3><div class="desc">${m.topic}</div></div>
     ${btn('fly','▶','icon',i)}</div>
     <div class="row">${segments(t)}<span class="small">${count(t)}/6</span></div>
-    <div class="tabs">${btn('practice','Điền mã','',i)}${btn('lab',t.total?'Test '+t.pass+'/'+t.total:t.draft?'Viết tiếp':'Tự viết mã','',i)}</div>
+    <div class="tabs">${btn('practice','Điền mã','',i)}${m.labId==null?btn('lab',t.total?'Test '+t.pass+'/'+t.total:t.draft?'Viết tiếp':'Tự viết mã','',i):btn('lab','Bài gốc '+pad(m.labId+1),'',m.labId)}</div>
    </article>`
  }).join('')}</section>
  <div class="between endnote wrap"><span>Mảng bắt đầu từ 1 &nbsp;·&nbsp; Đề tiếng Anh &nbsp;·&nbsp; Phản hồi tiếng Việt</span><span id="class-info">${classroom.footer()}</span></div>`
  panorama($('#sky'))
  document.querySelectorAll('.card').forEach((e,i)=>{
-   const m=missions[i]
+   const m=rounds[i]
    sprite(e.querySelector('canvas').getContext('2d'),m.icon,27,27,4,m.colour)
-   e.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-label',['Bay','Điền mã','Tự viết mã'][j]+' · '+m.title))
+   e.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-label',j===2&&m.labId!=null?'Tự viết mã · '+missions[m.labId].title:['Bay','Điền mã','Tự viết mã'][j]+' · '+m.title))
  })
  $('#level').onchange=e=>{data.level=Number(e.target.value);save()}
 }
 function help(){
  const resume=flight?.live
  if(resume)flight.freeze()
- dialog('Cách chơi',`<p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Hai chặng bổ sung dành cho tìm kiếm nhị phân và bảng điểm.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
+ dialog('Cách chơi',`<p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Chặng 05–06 dành cho tìm kiếm nhị phân và bảng điểm. Chặng 07–12 có sáu tình huống mới. Bấm ▶ ở chặng 07 để bay liên tiếp qua nhóm này hoặc chọn Điền mã để ôn trực tiếp. Nút Bài gốc dẫn tới đề tự viết cùng chủ đề.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
  <p><b>Lái máy bay</b> bằng phím mũi tên, WASD hoặc kéo trên vùng biển. Game tự bắn, có thể tắt và giữ Space. P hoặc Esc để tạm dừng. Nhặt dấu + để mở câu hỏi. Nếu bỏ lỡ, game vẫn dừng để ôn.</p>
  <p>Mỗi câu đúng lần đầu nâng thêm một luồng đạn, tối đa 5. Đúng 5 câu liên tiếp thêm một mạng. Trúng đạn mất một mạng và trở lại 1 luồng. Đạt ít nhất 5/6 lần đầu sẽ gặp boss tiêu chuẩn. Có thể đấu lại boss mà không mất bài làm.</p>
  <p><b>Đấu boss</b> &nbsp; Phá cả hai ụ súng màu vàng ở cánh để mở khóa lõi. Khi hai dấu ngắm màu cam xuất hiện cạnh máy bay, hãy đổi vị trí. Từ chặng 3, khi thấy vạch đứt và dấu chấm than, hãy bay ngang ra khỏi vùng ngắm trước khi tia đỏ bắn xuống.</p>
- <p><b>Điền mã</b> mở thẳng câu hỏi. Thử lại hoặc xem cách làm sau một lần sai. Kết quả ghi riêng lần đầu và số câu đã tự hoàn thành.</p>
+ <p><b>Điền mã</b> mở thẳng câu hỏi. Đọc dữ kiện ngay trên đoạn mã. Khi sai, dùng gợi ý để thử lại hoặc chọn xem đáp án. Kết quả ghi riêng lần đầu và số câu đã tự hoàn thành.</p>
  <p><b>Tự viết mã</b> mở trình soạn thảo trống. Dùng ← hoặc &lt;-, chỉ số từ 1. Mỗi lần chạy sẽ thử nhiều bộ dữ liệu tại máy. Mở “Cú pháp” để xem các lệnh được hỗ trợ.</p>
  <p>${classroom.help}</p><p class="minor">Đổi học viên? Mở Kết quả để xuất báo cáo rồi xoá tiến độ trên trình duyệt này.</p>`,resume?()=>flight?.resume():null)
 }
@@ -109,13 +116,13 @@ function report(){
  const resume=flight?.live
  if(resume)flight.freeze()
  dialog('Kết quả luyện tập',`<p class="minor">Trên trình duyệt này · Cột “Lần đầu” ghi số câu đúng ngay lần thử đầu tiên. Cột “Đã giải” tính cả các câu đã sửa.</p>
- <div class="data"><table><thead><tr><th>Chặng</th><th>Lần đầu</th><th>Đã giải</th><th>Test mã</th><th>Boss</th></tr></thead><tbody>${data.tracks.map((t,i)=>'<tr><td>'+missions[i].title+'</td><td>'+first(t)+'/6</td><td>'+count(t)+'/6</td><td>'+(t.total?t.pass+'/'+t.total:'—')+'</td><td>'+(t.boss?'★':'—')+'</td></tr>').join('')}</tbody></table></div>
+ <div class="data"><table><thead><tr><th>Chặng</th><th>Lần đầu</th><th>Đã giải</th><th>Test mã</th><th>Boss</th></tr></thead><tbody>${data.tracks.map((t,i)=>'<tr><td>'+rounds[i].title+'</td><td>'+first(t)+'/6</td><td>'+count(t)+'/6</td><td>'+(t.total?t.pass+'/'+t.total:'—')+'</td><td>'+(t.boss?'★':'—')+'</td></tr>').join('')}</tbody></table></div>
  <p class="minor">Chọn một nội dung để luyện lại các câu đã sai hoặc chưa làm.</p>
- <div class="actions">${missions.map((m,i)=>data.tracks[i].first.some(v=>v===false)||count(data.tracks[i])<6?btn('review',m.topic,'mini',i):'').join('')||'Đã giải đủ 36 câu.'}</div>
+ <div class="actions">${rounds.map((m,i)=>data.tracks[i].first.some(v=>v===false)||count(data.tracks[i])<6?btn('review',m.topic,'mini',i):'').join('')||'Đã giải đủ '+totalGaps+' câu.'}</div>
  <hr><div class="actions">${btn('download','Lưu báo cáo CSV','primary')}${btn('reset','Đổi học viên')}</div>`,resume?()=>flight?.resume():null)
 }
 function download(){
- const csv=['Mission,First try correct,Attempted,Completed,Tests passed,Total tests,Boss cleared,Questions to revisit',...data.tracks.map((t,i)=>[missions[i].title,first(t),t.first.filter(x=>x!=null).length,count(t),t.pass,t.total,t.boss,missions[i].questions.map((q,k)=>t.first[k]!==true?k+1:'').filter(Boolean).join(' ')].join(','))].join('\r\n')
+ const csv=['Mission,First try correct,Attempted,Completed,Tests passed,Total tests,Boss cleared,Questions to revisit',...data.tracks.map((t,i)=>[rounds[i].title,first(t),t.first.filter(x=>x!=null).length,count(t),t.pass,t.total,t.boss,rounds[i].questions.map((q,k)=>t.first[k]!==true?k+1:'').filter(Boolean).join(' ')].join(','))].join('\r\n')
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));link.download='Code-Squadron.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
@@ -193,12 +200,12 @@ setInterval(()=>{if(session&&$('#time'))$('#time').textContent=elapsed()},500)
 function start(index,kind,carry=null){
  leave();id=index;mode=kind
  const quiz=kind==='practice'||kind==='review'
- session={questions:missions[id].questions.map((_,i)=>i).filter(i=>kind!=='review'||track().first[i]!==true||!track().done[i]),
+ session={questions:rounds[id].questions.map((_,i)=>i).filter(i=>kind!=='review'||track().first[i]!==true||!track().done[i]),
    n:0,first:0,streak:carry?.streak||0,wrong:[],errors:0,assisted:false,answered:false,quiz,start:carry?.start||Date.now()}
  if(!session.questions.length)session.questions=[0,1,2,3,4,5]
- const m=missions[id]
+ const m=rounds[id]
  if(quiz){
-   main.innerHTML='<div class="titleline"><h2>'+esc(m.title)+'</h2>'+btn('home','Chọn chặng')+'</div>'+brief(m)
+   main.innerHTML='<div class="titleline"><h2>'+esc(m.title)+'</h2>'+btn('home','Chọn chặng')+'</div><section lang="en" class="brief panel"><p>'+esc(m.story)+'</p><pre>'+esc(m.sample)+'</pre></section>'
    question();return
  }
  main.innerHTML=`<section class="flight"><div class="playbox"><div id="hud"></div><canvas id="game" width="240" height="360" tabindex="0" aria-label="Vùng bay. Dùng phím mũi tên hoặc kéo. P để tạm dừng."></canvas></div>
@@ -207,7 +214,7 @@ function start(index,kind,carry=null){
  <p class="minor">Lái bằng mũi tên, WASD hoặc kéo. Đổi hướng để né đạn ngắm. Nhặt dấu <b class="good">+</b> để điền mã. Giữ Space khi tắt tự bắn.</p>
  <div class="actions">${btn('skip','Mở câu tiếp','primary')}${btn('auto','Tự bắn ✓')}${btn('home','Thoát')}</div>
  </aside></section>`
- flight=new Flight($('#game'),id,data.level,{hud,sound,quiz:question,win,lose,pause},carry||{})
+ flight=new Flight($('#game'),m.rank??id,data.level,{hud,sound,quiz:question,win,lose,pause},carry||{})
  hud();$('#game').focus({preventScroll:true})
  if(!carry&&innerWidth<760)main.scrollIntoView()
 }
@@ -215,27 +222,28 @@ function hud(){
  if(!flight)return
  const b=flight.boss
  $('#hud').innerHTML='<span class="hearts" aria-label="'+flight.lives+' mạng">'+'♥'.repeat(flight.lives)+'</span><span>⚡ ×'+flight.power+'</span><span id="time" class="timer">'+elapsed()+'</span>'+btn('pause','Ⅱ')
- $('#flightInfo').innerHTML='<div class="between"><b>'+(b?(b.hard?'Boss nâng cao':'Boss tiêu chuẩn'):'Điền mã '+session.n+'/6')+'</b><span class="good">'+session.first+' đúng lần đầu</span></div><p>'+missions[id].topic+'</p>'+segments(track())+'<hr><div class="minor">Chuỗi đúng '+session.streak+' &nbsp; / &nbsp; 5 câu thêm một mạng</div>'
+ $('#flightInfo').innerHTML='<div class="between"><b>'+(b?(b.hard?'Boss nâng cao':'Boss tiêu chuẩn'):'Điền mã '+session.n+'/6')+'</b><span class="good">'+session.first+' đúng lần đầu</span></div><p>'+rounds[id].topic+'</p>'+segments(track())+'<hr><div class="minor">Chuỗi đúng '+session.streak+' &nbsp; / &nbsp; 5 câu thêm một mạng</div>'
  if(b)$('#flightInfo').innerHTML+='<p class="good">Pha '+b.phase+'/3 · '+(b.phase===3?'Lõi đã mở':b.phase===2?'Bắn ụ vàng còn lại':'Phá hai ụ vàng ở cánh')+'</p>'
  $('[data-act="skip"]').hidden=!!b
 }
 function pause(){
  if(!flight?.live)return
  flight.freeze()
- dialog('Tạm dừng','<p>'+missions[id].title+' · '+elapsed()+'</p><div class="actions">'+btn('resume','Bay tiếp','primary')+btn('home','Về căn cứ')+'</div>',()=>flight?.resume())
+ dialog('Tạm dừng','<p>'+rounds[id].title+' · '+elapsed()+'</p><div class="actions">'+btn('resume','Bay tiếp','primary')+btn('home','Về căn cứ')+'</div>',()=>flight?.resume())
 }
-function normal(x){return x.toLowerCase().trim().replace(/\s+/g,'').replaceAll('≥','>=').replaceAll('≤','<=').replace(/^"(.*)"$/,'$1')}
-function current(){return missions[id].questions[session.questions[session.n]]}
+function current(){return rounds[id].questions[session.questions[session.n]]}
 function question(){
  flight?.freeze();sound('get')
- const s=session,q=current(),m=missions[id]
+ const s=session,q=current(),m=rounds[id]
  s.errors=0;s.answered=false;s.assisted=false
- const [a,b]=q[1].split('_')
+ const [a,b]=q.code.split('_')
  dialog(m.title,`<div class="between"><span class="kicker">Câu ${s.n+1} / ${s.questions.length}</span><span class="minor">Mảng từ 1</span></div>
- <p lang="en">${esc(q[0])}</p>
- <form id="gap"><pre class="gapcode" lang="en">${esc(a)}<input type="text" id="blank" aria-label="Điền phần còn thiếu" style="width:${Math.min(18,Math.max(6,q[2].split('|')[0].length+3))}ch" placeholder="…" required autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" maxlength="70">${esc(b)}</pre>
- <details><summary>Xem tình huống và dữ liệu</summary><p lang="en">${esc(m.story)}</p><pre>${esc(m.sample)}</pre></details>
- <div id="outcome" role="status"></div><div id="quizactions" class="actions"><button type="submit" class="primary">Kiểm tra ↵</button><span class="minor">Nhập phần còn thiếu</span></div></form>`,()=>exitQuiz())
+ <div class="given"><b class="kicker">Dữ kiện</b><div id="given" lang="en">${esc(q.given)}</div></div>
+ <p id="prompt" lang="en">${esc(q.prompt)}</p>
+ <form id="gap"><pre class="gapcode" lang="en">${esc(a)}<input type="text" id="blank" aria-label="Điền phần còn thiếu" aria-describedby="prompt given" style="width:${Math.min(18,Math.max(6,q.answers[0].length+3))}ch" placeholder="…" required autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" maxlength="70">${esc(b)}</pre>
+
+ <div id="outcome" role="status"></div><div id="quizactions" class="actions"><button type="submit" class="primary">Kiểm tra ↵</button><span class="minor">Nhập phần còn thiếu</span></div></form>
+ <details><summary>Xem toàn bộ tình huống</summary><p lang="en">${esc(m.story)}</p><pre lang="en">${esc(m.sample)}</pre></details>`,()=>exitQuiz())
  $('#gap').onsubmit=e=>{e.preventDefault();if(!s.answered)answer(false)}
  $('#blank').focus()
 }
@@ -250,7 +258,7 @@ function backQuiz(){
 function answer(show){
  const s=session,k=s.questions[s.n],q=current(),t=track(),box=$('#blank')
  if(s.answered)return
- const ok=!show&&q[2].split('|').map(normal).includes(normal(box.value))
+ const ok=!show&&accepts(q,box.value)
  if(!s.errors){
    if(t.first[k]==null)t.first[k]=ok
    if(ok){
@@ -260,15 +268,15 @@ function answer(show){
  }
  if(!ok&&!show){
    s.errors++;save();sound('bad')
-   $('#outcome').innerHTML='<p class="warn">Chưa đúng. Thử lại phần trống.</p><p class="tip">'+esc(q[3])+'</p>'
+   $('#outcome').innerHTML='<p class="warn">Chưa đúng. Thử lại phần trống.</p><p class="tip"><b>Gợi ý</b> · '+esc(q.hint)+'</p>'
    $('#quizactions').innerHTML='<button class="primary" type="submit">Thử lại ↵</button><button id="reveal" type="button">Xem đáp án</button>'
    $('#reveal').onclick=()=>answer(true)
    box.select();return
  }
  if(ok)t.done[k]=true
  save();s.answered=true;box.disabled=true
- box.value=q[2].split('|')[0];sound(ok?'correct':'get')
- $('#outcome').innerHTML='<p class="'+(ok?'good':'warn')+'"><b>'+(show?'Đã xem đáp án · cần luyện lại':s.errors?'Đã sửa đúng':'Chính xác!')+'</b></p><p>'+esc(q[3])+'</p>'
+ box.value=q.answers[0];sound(ok?'correct':'get')
+ $('#outcome').innerHTML='<p class="'+(ok?'good':'warn')+'"><b>'+(show?'Đã xem đáp án · cần luyện lại':s.errors?'Đã sửa đúng':'Chính xác!')+'</b></p><p>'+esc(q.why)+'</p>'
  $('#quizactions').innerHTML='<button type="button" class="primary" data-act="next">'+(s.n+1<s.questions.length?(flight?'Bay tiếp':'Câu tiếp'):(flight?'Đến boss':'Xem kết quả'))+' →</button>'
  if(flight)hud()
  $('[data-act="next"]').focus()
@@ -295,14 +303,17 @@ function win(){
  track().boss=true;save();sound('win');summary(true)
 }
 function summary(won){
- const s=session,next=mode==='campaign'&&id<3
+ const s=session,m=rounds[id],follow=mode==='fly'&&id>=missions.length&&id+1<rounds.length
+ const next=mode==='campaign'&&id<3||follow
+ const nextGap=mode==='practice'&&id+1<rounds.length
+ const explain=m.debrief??debrief[id]
  const complete=won&&mode==='campaign'&&id===3
  dialog(complete?'Hoàn tất 4 chặng':won?'Đã hạ boss!':'Kết quả điền mã',`
-  <div class="kicker">${missions[id].title} · ${elapsed()}</div>
+  <div class="kicker">${rounds[id].title} · ${elapsed()}</div>
   <p>Đúng ngay lần đầu <b>${s.first}/${s.questions.length}</b>. Tổng số câu đã tự giải trong chặng <b>${count(track())}/6</b>.</p>${segments(track())}
-  ${s.wrong.length?'<p>Cần ôn lại</p><ul>'+s.wrong.map(k=>'<li>'+esc(missions[id].questions[k][3])+'</li>').join('')+'</ul>':'<p class="good">Đã đúng trọn lượt này.</p>'}
-  ${won?'<div class="tip"><b>Ôn 1:1 · 2 phút</b><p lang="en">'+esc(debrief[id][0])+'</p><details><summary>Kiểm tra cách giải thích</summary>'+esc(debrief[id][1])+'</details></div><br>':''}
-  <div class="actions">${next?btn('advance','Chặng kế tiếp →','primary'):''}${btn('lab','Tự viết mã',next?'':'primary',id)}${s.wrong.length?btn('review','Luyện lại','',id):''}${btn('home','Về căn cứ')}</div>`,home)
+  ${s.wrong.length?'<p>Cần ôn lại</p><ul>'+s.wrong.map(k=>'<li>'+esc(rounds[id].questions[k].why)+'</li>').join('')+'</ul>':'<p class="good">Đã đúng trọn lượt này.</p>'}
+  ${won?'<div class="tip"><b>Ôn 1:1 · 2 phút</b><p lang="en">'+esc(explain[0])+'</p><details><summary>Kiểm tra cách giải thích</summary>'+esc(explain[1])+'</details></div><br>':''}
+  <div class="actions">${next?btn('advance','Chặng kế tiếp →','primary'):''}${nextGap?btn('practice','Điền mã '+pad(id+2)+' →','primary',id+1):''}${btn('lab',m.labId==null?'Tự viết mã':'Bài gốc '+pad(m.labId+1),next||nextGap?'':'primary',m.labId??id)}${s.wrong.length?btn('review','Luyện lại','',id):''}${btn('home','Về căn cứ')}</div>`,home)
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
@@ -311,6 +322,7 @@ document.addEventListener('click',e=>{
  if(a==='home')home()
  if(a==='lab')lab(i)
  if(a==='choose')choose()
+ if(a==='extra'){$('#extra').focus();$('#extra').scrollIntoView({block:'start'})}
  if(['campaign','fly','practice','review'].includes(a))start(i,a)
  if(a==='audio'){data.sound=!data.sound;save();audioLabel();sound('correct');b.blur()}
  if(a==='report')report()
@@ -331,7 +343,7 @@ document.addEventListener('click',e=>{
  if(a==='auto'){flight.auto=!flight.auto;b.textContent='Tự bắn '+(flight.auto?'✓':'–');$('#game').focus({preventScroll:true})}
  if(a==='next')nextQuestion()
  if(a==='backQuiz'){close();backQuiz()}
- if(a==='advance')start(id+1,'campaign',{streak:session.streak,lives:flight.lives,power:flight.power,start:session.start})
+ if(a==='advance')start(id+1,mode,{streak:session.streak,lives:flight.lives,power:flight.power,start:session.start})
 })
 audioLabel()
 home()
