@@ -109,6 +109,8 @@ export function panorama(canvas,seed=54){
 }
 const sprites={
  pilot:['       w       ','       w       ','      cwc      ','      wsw      ','   a  wsw  a   ','   w wbsbw w   ','  cw wbsbw wc  ','  wwwbwswbwww  ',' wwwwccwccwwww ','awwccwwcwwccwwa','ccbbwwwwwwwbbcc','b  bacwcwcab  b','    bbwcwbb    ','     o   o     ','     y   y     '],
+ armour:['  bb       bb  ',' bwwb  b  bwwb ',' bbmbbmbmbbmbb ','bbommmmmmmmmobb','bbbyyboyobyybbb',' bbbbmwwwmbbbb ',' b bbbwwwbbb b ','    bboyobb    ','      byb      '],
+ dart:['  a  a  a  ','  a  o  a  ',' baborobab ',' babyyybab ','awbbbybbbwa','    byb    ','    bob    ','     w     ','     a     '],
  enemy:['r         r','rr   s   rr',' rw rrr wr ',' roorrooor ','  rrbybrr  ','  bbayabb  ',' r  bab  r ','     b     '],
  boss:['     r       r     ','    rwrr   rrwr    ','   rrborrrrrrobrr  ',' rrrbbooomoobb brrr ','rowwrobmtttmborwwor','rrrbboomtytmoobbrrr',' bbrooobmmmboo orbb ','  br  rbyyybr  rb  ','  ro   rryrr   or  ','  b     ror     b  '],
  drop:['  ggg  ',' gwwwg ','gggwggg','gwwwwwg','gggwggg',' gwwwg ','  ggg  '],
@@ -124,7 +126,7 @@ export function sprite(c,name,x,y,px,accent){
   const lines=sprites[name]
   const left=Math.round(x-lines[0].length*px/2),top=Math.round(y-lines.length*px/2)
   for(const [i,l] of lines.entries())for(let j=0;j<l.length;j++)if(l[j]!==' '){
-    c.fillStyle=(l[j]==='g'||(name==='boss'&&l[j]==='r'))&&accent?accent:cols[l[j]]
+    c.fillStyle=(l[j]==='g'||((name==='boss'||name==='enemy')&&l[j]==='r'))&&accent?accent:cols[l[j]]
     c.fillRect(left+j*px,top+i*px,px,px)
   }
 }

@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s), main=$('#main'), modal=$('#modal')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pad=i=>String(i).padStart(2,'0')
 const btn=(a,t,cls='',id='')=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+id+'">'+t+'</button>'
-const fresh=()=>({level:0,sound:false,tracks:missions.map(()=>({done:[],first:[],draft:'',boss:false,pass:0,total:0}))})
+const fresh=()=>({level:1,sound:false,tracks:missions.map(()=>({done:[],first:[],draft:'',boss:false,pass:0,total:0}))})
 let data=fresh(), mode='home',id=0,session=null,flight=null,closeAction=null,timeToast,requests=0,soundContext
 const cache='algocore-code-squadron-0478-v1'
 try{const saved=JSON.parse(localStorage.getItem(cache));if(saved?.tracks?.length===6)data=saved}catch{}
@@ -18,7 +18,7 @@ function sound(type){
  try{
   soundContext??=new AudioContext();soundContext.resume()
   const ctx=soundContext
-  const notes={win:[392,523,659,784],correct:[659,880],damage:[147,87],get:[523],bad:[262,196]}[type]||[523]
+  const notes={lock:[784,392],win:[392,523,659,784],correct:[659,880],damage:[147,87],get:[523],bad:[262,196]}[type]||[523]
   notes.forEach((f,i)=>{
     let osc=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.085
     osc.type='triangle';osc.frequency.value=f;g.gain.setValueAtTime(.095,t);g.gain.exponentialRampToValueAtTime(.001,t+.15)
@@ -96,7 +96,8 @@ function help(){
  if(resume)flight.freeze()
  dialog('Cách chơi',`<p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Hai chặng bổ sung dành cho tìm kiếm nhị phân và bảng điểm.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
  <p><b>Lái máy bay</b> bằng phím mũi tên, WASD hoặc kéo trên vùng biển. Game tự bắn, có thể tắt và giữ Space. P hoặc Esc để tạm dừng. Nhặt dấu + để mở câu hỏi. Nếu bỏ lỡ, game vẫn dừng để ôn.</p>
- <p>Mỗi câu đúng lần đầu nâng thêm một luồng đạn, tối đa 5. Đúng 5 câu liên tiếp thêm một mạng. Trúng đạn mất một mạng và trở lại 1 luồng. Đạt 5/6 lần đầu sẽ gặp boss thường. Có thể đấu lại boss mà không mất bài làm.</p>
+ <p>Mỗi câu đúng lần đầu nâng thêm một luồng đạn, tối đa 5. Đúng 5 câu liên tiếp thêm một mạng. Trúng đạn mất một mạng và trở lại 1 luồng. Đạt ít nhất 5/6 lần đầu sẽ gặp boss tiêu chuẩn. Có thể đấu lại boss mà không mất bài làm.</p>
+ <p><b>Đấu boss</b> &nbsp; Phá cả hai ụ súng màu vàng ở cánh để mở khóa lõi. Khi hai dấu ngắm màu cam xuất hiện cạnh máy bay, hãy đổi vị trí. Từ chặng 3, khi thấy vạch đứt và dấu chấm than, hãy bay ngang ra khỏi vùng ngắm trước khi tia đỏ bắn xuống.</p>
  <p><b>Điền mã</b> mở thẳng câu hỏi. Thử lại hoặc xem cách làm sau một lần sai. Kết quả ghi riêng lần đầu và số câu đã tự hoàn thành.</p>
  <p><b>Tự viết mã</b> mở trình soạn thảo trống. Dùng ← hoặc &lt;-, chỉ số từ 1. Mỗi lần chạy sẽ thử nhiều bộ dữ liệu tại máy. Mở “Cú pháp” để xem các lệnh được hỗ trợ.</p>
  <p>${classroom.help}</p><p class="minor">Đổi học viên? Mở Kết quả để xuất báo cáo rồi xoá tiến độ trên trình duyệt này.</p>`,resume?()=>flight?.resume():null)
@@ -203,7 +204,7 @@ function start(index,kind,carry=null){
  main.innerHTML=`<section class="flight"><div class="playbox"><div id="hud"></div><canvas id="game" width="240" height="360" tabindex="0" aria-label="Vùng bay. Dùng phím mũi tên hoặc kéo. P để tạm dừng."></canvas></div>
  <aside class="panel side"><span class="kicker">Chặng ${pad(id+1)} &nbsp; / &nbsp; ${m.group}${kind==='campaign'?' · 30 PHÚT':''}</span><h2>${m.title}</h2>
  <div id="flightInfo"></div>
- <p class="minor">Lái bằng mũi tên, WASD hoặc kéo. Nhặt dấu <b class="good">+</b> để điền mã. Giữ Space khi tắt tự bắn.</p>
+ <p class="minor">Lái bằng mũi tên, WASD hoặc kéo. Đổi hướng để né đạn ngắm. Nhặt dấu <b class="good">+</b> để điền mã. Giữ Space khi tắt tự bắn.</p>
  <div class="actions">${btn('skip','Mở câu tiếp','primary')}${btn('auto','Tự bắn ✓')}${btn('home','Thoát')}</div>
  </aside></section>`
  flight=new Flight($('#game'),id,data.level,{hud,sound,quiz:question,win,lose,pause},carry||{})
@@ -215,6 +216,7 @@ function hud(){
  const b=flight.boss
  $('#hud').innerHTML='<span class="hearts" aria-label="'+flight.lives+' mạng">'+'♥'.repeat(flight.lives)+'</span><span>⚡ ×'+flight.power+'</span><span id="time" class="timer">'+elapsed()+'</span>'+btn('pause','Ⅱ')
  $('#flightInfo').innerHTML='<div class="between"><b>'+(b?(b.hard?'Boss nâng cao':'Boss tiêu chuẩn'):'Điền mã '+session.n+'/6')+'</b><span class="good">'+session.first+' đúng lần đầu</span></div><p>'+missions[id].topic+'</p>'+segments(track())+'<hr><div class="minor">Chuỗi đúng '+session.streak+' &nbsp; / &nbsp; 5 câu thêm một mạng</div>'
+ if(b)$('#flightInfo').innerHTML+='<p class="good">Pha '+b.phase+'/3 · '+(b.phase===3?'Lõi đã mở':b.phase===2?'Bắn ụ vàng còn lại':'Phá hai ụ vàng ở cánh')+'</p>'
  $('[data-act="skip"]').hidden=!!b
 }
 function pause(){
@@ -277,18 +279,16 @@ function nextQuestion(){
    if(!flight){summary(false);return}
    const hard=session.first<5
    const begin=()=>{flight.bossStart(hard);$('#game').focus({preventScroll:true})}
-   dialog('Đối đầu boss',`<p>Bạn đúng ${session.first}/6 câu ngay lần đầu. Boss ${hard?'nâng cao':'tiêu chuẩn'} đang chờ. Lái máy bay để ngắm vào boss, né đạn đỏ.</p><div class="actions">${btn('boss','Vào trận','primary')}${btn('home','Về căn cứ')}</div>`,begin)
- }else if(flight){hud();flight.resume();$('#game').focus({preventScroll:true})}
+   dialog('Đối đầu boss',`<p>Bạn đúng ${session.first}/6 câu ngay lần đầu. Boss ${hard?'nâng cao':'tiêu chuẩn'} đang chờ. Bắn lần lượt hai ụ vàng ở cánh rồi ngắm lõi giữa. Mỗi ụ bị phá sẽ làm boss đổi cách tấn công.</p><p>${id>=2?'Khi thấy vạch đứt dọc có dấu !, bay sang bên trước khi tia đỏ bắn xuống.':'Đạn đỏ ngắm vào vị trí vừa đứng. Đổi hướng sau mỗi loạt bắn.'}</p><div class="actions">${btn('boss','Vào trận','primary')}${btn('home','Về căn cứ')}</div>`,begin)
+ }else if(flight){hud();flight.afterQuiz(session.n);$('#game').focus({preventScroll:true})}
  else question()
 }
 function lose(){
  const boss=flight.boss
- dialog('Hết mạng','<p>Thử lại '+(boss?'trận boss':'từ vị trí hiện tại')+'. Các câu đã trả lời vẫn được giữ.</p><div class="actions">'+btn('retry','Thử lại','primary')+btn('home','Về căn cứ')+'</div>',home)
+ dialog('Hết mạng','<p>Thử lại '+(boss?'trận boss với '+flight.boss.startPower+' luồng đạn như lúc vào trận':'từ vị trí hiện tại')+'. Các câu đã trả lời vẫn được giữ.</p><div class="actions">'+btn('retry','Thử lại','primary')+btn('home','Về căn cứ')+'</div>',home)
 }
 function retry(){
- close();flight.lives=3;flight.bullets=[];flight.foes=[]
- if(flight.boss)flight.bossStart(flight.boss.hard)
- else flight.resume()
+ close();flight.retry()
  hud();$('#game').focus({preventScroll:true})
 }
 function win(){
