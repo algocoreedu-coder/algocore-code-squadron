@@ -121,3 +121,15 @@ button[aria-pressed=true]{background:#174944;color:var(--mint);border-color:#55c
 .junction{fill:currentColor}
 #surface.zoomed .diagram{min-width:695px}
 @media(min-width:941px){#zoom{display:none}}
+#askAI{color:var(--mint);border-color:#47897e}
+#reviewForm fieldset{padding:0;margin:12px 0 18px;border:0;min-width:0}
+#reviewForm label{font-size:16px;font-weight:650}
+#reviewForm .minor,#aiResult small{font-size:14px}
+#reviewForm .pin{letter-spacing:1.2px;font-size:18px}
+#reviewStatus:not(:empty){color:var(--orange)}
+#reviewForm [hidden]{display:none}
+#aiResult:not(:empty){margin:16px 0;padding:15px;background:#102c3d;border:1px solid #387369;border-radius:10px;overflow-wrap:anywhere;font-size:16px}
+#aiResult h3{margin:0}
+#aiResult dt{font-weight:bold;color:var(--mint);margin-top:12px}
+#aiResult dd{margin:2px 0}
+#aiResult .review-result{margin-top:10px}

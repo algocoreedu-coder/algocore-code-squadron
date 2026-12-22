@@ -1,3 +1,4 @@
+import {reviewLab} from './review.mjs'
 import {fields,rows,assignments,query,checkSQL} from './sql.mjs'
 import {bits,parse,evaluate,grade} from './logic.mjs'
 import {preview,editor} from './board.mjs'
@@ -8,7 +9,7 @@ const show=x=>typeof x==='boolean'?String(x).toUpperCase():esc(x)
 const table=(cols,data)=>`<div class="data"><table><thead><tr>${cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')}</tr></thead><tbody>${data.map(r=>'<tr>'+r.map(v=>'<td>'+show(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 const names=['Draw 1','Draw 2','Truth table','Expression']
 const pad=n=>String(n).padStart(2,'0')
-export function lab(main,i,k,record,save,title){
+export function lab(main,i,k,record,save,title,dialog,close){
  const db=i<6
  const task=db?null:sets[i-6][k]
  const byTable=task?.source==='table'
@@ -34,14 +35,17 @@ export function lab(main,i,k,record,save,title){
  </aside>
  <section class="panel work"><div class="between"><h3>Your answer</h3><span id="saved" class="minor"></span></div>
  <div id="workspace"></div>
- <div class="actions checkbar">${db?'<button id="runQuery">Run query</button>':''}<button class="primary" id="check">Check answer</button>${next?`<button data-act="lab" data-id="${next.i}" data-part="${next.k}">Next task →</button>`:'<button data-act="report">View results</button>'}</div>
+ <div class="actions checkbar">${db?'<button id="runQuery">Run query</button>':''}<button class="primary" id="check">Check answer</button><button id="askAI" type="button">AI feedback</button>${next?`<button data-act="lab" data-id="${next.i}" data-part="${next.k}">Next task →</button>`:'<button data-act="report">View results</button>'}</div>
+ <div id="aiResult" role="status"></div>
  <div id="feedback" role="status"></div>
  </section></section>`
  const el=id=>main.querySelector('#'+id),space=el('workspace')
  const saved=record.drafts[k]
  const feedback=el('feedback')
  let get
+ const invalidate=reviewLab({mission:i+1,part:k+1,kind:task?.kind??'sql',get:()=>get(),dialog,close})
  const update=v=>{
+   invalidate()
    record.drafts[k]=v
    feedback.replaceChildren()
    el('saved').textContent=save()?'Draft saved':'Storage unavailable'

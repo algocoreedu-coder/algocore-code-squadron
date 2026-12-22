@@ -1,3 +1,4 @@
+import {forgetClass} from './review.mjs'
 import {panorama} from '../art.mjs'
 import {Flight} from '../flight.mjs'
 import {units} from './missions.mjs'
@@ -136,7 +137,7 @@ function help(){
  <p><b>SQL lab</b> lets you write and check a query on Fleet. In the <b>Logic lab</b>, draw circuits, complete truth tables and write expressions. Draw by connecting a source pin to a destination. Use the wiring list for keyboard access.</p>
  <p><b>Fly</b> with the arrow keys, WASD or a finger. Collect a plus to answer a question. A correct answer boosts firepower. Five in a row earn one life. Press P to pause and hold Space if auto-fire is off.</p>
  <p>Answer at least five correctly to face the standard boss. Otherwise the boss is stronger. Destroy both wing pods, then the core. Move away from marked lanes.</p>
- <p>Use Results to download your progress before switching learners. This edition is marked locally.</p>`,resume?()=>flight?.resume():null)
+ <p>Use Results to download your progress before switching learners. Check answer uses local tests. In a lab, choose AI feedback and confirm with your teacher’s class code for an optional OpenAI review. Both games share the same daily limits.</p>`,resume?()=>flight?.resume():null)
 }
 
 function start(i,mode){
@@ -263,7 +264,7 @@ function route(){
 function openLab(i,k=0){
  leave()
  locationFor('#lab/'+pad(i+1)+(i<6?'':'/'+(k+1)))
- lab(main,i,i<6?0:k,data.tracks[i],save,units[i].title)
+ lab(main,i,i<6?0:k,data.tracks[i],save,units[i].title,dialog,close)
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
@@ -275,7 +276,7 @@ document.addEventListener('click',e=>{
    case 'help':help();break
    case 'csv':exportCSV();break
    case 'reset':dialog('Switch learner?','<p>This clears only the Chapter 9–10 progress and drafts in this browser. Export your results first.</p>'+btn('report','Cancel')+' '+btn('confirm','Clear this edition'),home);break
-   case 'confirm':data=fresh();save();audioLabel();home();break
+   case 'confirm':forgetClass();data=fresh();save();audioLabel();home();break
    case 'home':home();break
    case 'jump':$('#chapter'+i).scrollIntoView();break
    case 'learn':learn(i);break
