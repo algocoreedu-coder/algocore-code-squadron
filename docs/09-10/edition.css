@@ -1,0 +1,123 @@
+/* Chapter colours and lab controls. The flight deck uses the shared game style. */
+[hidden]{display:none!important}
+.chapter h2 span{color:var(--mint);font:700 20px var(--mono);margin-right:8px}
+#chapter10 h2 span,#chapter10 .kicker{color:var(--orange)}
+.badge{flex:none;width:50px;height:50px;border-radius:12px;display:grid;place-items:center;font:700 21px var(--mono);background:#102f40;border:1px solid #2b5863;color:var(--mint)}
+#chapter10 .badge{background:#2e2b32;border-color:#674d43;color:var(--orange)}
+.card .tabs{margin-top:auto}
+.card .desc{min-height:22px}
+.card .tabs button{padding:10px 5px}
+.card .tabs button:last-child{color:var(--mint)}
+.foot{margin-top:24px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.labgrid.logic{grid-template-columns:minmax(265px, .76fr) minmax(0,1.5fr)}
+.brief,.work{padding:21px}
+.brief h2{margin-top:8px}
+.brief li{line-height:1.6}
+.brief pre{font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.brief details{margin:12px 0;color:#c3d8ed}
+summary{cursor:pointer;font-weight:600}
+summary:hover{color:var(--mint)}
+.requirement{font-size:17px;color:#e1efff}
+.work h3{margin:0 0 12px}
+#answer,#fill{background:#081625;border:1px solid #40607e;color:#e6f4ff;border-radius:9px;min-width:0;font:16px/1.5 var(--mono);padding:10px}
+#answer{width:100%;resize:vertical;display:block;margin:8px 0 12px}
+#fill{flex:1}
+.tokens{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.tokens button{font-family:var(--mono)}
+.checkbar{margin:20px 0 5px}
+.checkbar button,.labtabs button{font-size:14px;padding:10px 13px}
+.labtabs,.checkbar{gap:8px}
+button[aria-pressed=true]{background:#174944;color:var(--mint);border-color:#55c5aa}
+#feedback:not(:empty){padding:14px 0 3px;margin-top:15px;border-top:1px solid var(--stroke)}
+#feedback p{margin-bottom:10px}
+#feedback table{text-align:center}
+.data table{font-variant-numeric:tabular-nums}
+.prompt{font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+.choices{display:grid;gap:9px;margin:14px 0}
+.choices button{display:flex;gap:12px;align-items:baseline;text-align:left;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+.choices b{color:#c1d5ed;font:700 15px var(--mono)}
+.choices .right,.choices .wrong{opacity:1;border-color:currentColor;background:#15413d;color:var(--mint)}
+.choices .wrong{background:#432b36;color:#ffc0ae}
+#outcome p{margin:10px 0}
+#gap{margin:16px 0}
+#gap .row{margin-top:5px}
+#step{min-height:98px}
+.legend,.palette{display:grid;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;color:#caefff}
+.palette button{font:700 13px var(--mono);padding:6px 3px 8px;min-height:62px;display:flex;align-items:center;flex-direction:column;justify-content:center}
+.palette button:hover{color:var(--mint)}
+.symbol{width:100%;max-width:68px;display:block;margin:0 auto}
+#modal>.symbol{width:148px;max-width:none;color:var(--mint)}
+.diagram{width:100%;display:block;margin:auto;overflow:visible;color:#e3f4ff}
+.lead,.wire,.gate-body{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.symbol .lead,.symbol .gate-body{stroke-width:4}
+.gate-body{fill:#102036}
+.diagram text{fill:#ecf7ff;font:700 18px var(--mono);text-anchor:middle;pointer-events:none}
+.diagram .gate-name{fill:#d4e9ff;font-size:15px}
+.diagram .selected .gate-body{fill:#19404b;stroke:var(--mint)}
+.diagram [data-move]{cursor:grab;touch-action:none}
+.diagram [data-port]{cursor:crosshair;touch-action:none}
+.diagram .hit{fill:transparent}
+.diagram .source{fill:#73f2c8;stroke:#092537;stroke-width:1.5}
+.diagram .chosen{fill:var(--orange);stroke:#fff;stroke-width:3}
+.diagram .open{fill:#0b192a;stroke:#ffbd69;stroke-width:2.5}
+.diagram .linked{fill:#bfdbf4;stroke:#132d42;stroke-width:1}
+.diagram [data-port]:hover .hit{fill:#73f2c839}
+.wire{stroke:#aac4e1;stroke-width:2.7;pointer-events:none}
+.wire.high{stroke:#73f2c8}
+.wire.guide{stroke-dasharray:6 4}
+.instructions{padding:9px 12px;margin:12px 0;font-size:14px}
+#surface,.read-circuit{background:#091728;border:1px solid #35506e;border-radius:10px;overflow:auto}
+#surface{background-image:radial-gradient(#31526e88 1px,transparent 1px);background-size:18px 18px;user-select:none}
+#surface .diagram{min-width:490px}
+#surface .diagram text.gate-name{pointer-events:auto}
+.read-circuit .diagram text{font-size:24px}
+.read-circuit .wire,.read-circuit .lead,.read-circuit .gate-body{stroke-width:3.4}
+.board-tools,.wiring{margin-top:12px}
+.board-tools,.board-tools .row,.wiring .row{gap:7px;flex-wrap:wrap}
+.board-tools button,.wiring button{font-size:13px;padding:9px}
+#bits b{font:700 16px var(--mono);color:var(--mint)}
+#board-note{font-size:14px;color:var(--orange);margin:10px 0}
+#connections .row{border-bottom:1px solid var(--stroke);padding:10px 0}
+#connections>label{display:block;margin-top:12px}
+.truth td,.truth th{text-align:center;padding:4px}
+.truth button{margin:0 3px;padding:7px 17px}
+.truth .missed{background:#4a3040}
+@media(max-width:940px){
+ .labgrid,.labgrid.logic{grid-template-columns:minmax(0,1fr)}
+ .read-circuit{max-width:500px}
+ .brief,.work{padding:16px}
+ .brief .data table{max-width:540px}
+}
+@media(max-width:600px){
+ .labtabs{width:100%;gap:4px}
+ .labtabs button{flex:auto;padding:10px 5px;font-size:13px}
+ .work,.brief{padding:13px}
+ .legend,.palette{grid-template-columns:repeat(3,1fr)}
+ .palette button{flex-direction:row;gap:3px;font-size:12px;min-height:46px;padding:4px}
+ .palette .symbol{max-width:40px;margin:0}
+ .data td,.data th{padding:7px 4px;font-size:13px}
+ .brief pre{font-size:13px}
+ .prompt{font-size:16px}
+ .hero p{max-width:270px}
+ .hero .actions button{font-size:13px}
+ .chapter h2,.chapter h2 span{font-size:19px}
+ .chapter .titleline{gap:6px}
+ .chapter .titleline button{font-size:12px;padding:7px}
+ .checkbar button{padding:10px}
+ #surface .diagram{min-width:0}
+ .diagram .gate-name{font-size:19px}
+ #surface .diagram .source,#surface .diagram .open,#surface .diagram .linked,#surface .diagram .chosen{r:10px}
+ #surface .diagram .lead,#surface .diagram .wire,#surface .diagram .gate-body{stroke-width:3.5}
+ .wiring summary{font-size:14px}
+}
+@media(max-width:377px){
+ .labtabs{display:grid;grid-template-columns:1fr 1fr}
+ .palette .symbol{max-width:32px}
+ .chapter h2 span{margin-right:2px}
+ .chapter h2,.chapter h2 span{font-size:17px}
+ .data td,.data th{padding:7px 3px;font-size:12px}
+}
+.junction{fill:currentColor}
+#surface.zoomed .diagram{min-width:695px}
+@media(min-width:941px){#zoom{display:none}}

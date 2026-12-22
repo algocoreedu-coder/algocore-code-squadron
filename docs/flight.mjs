@@ -314,7 +314,7 @@ export class Flight extends Combat{
      box(20,7,200,8,'#0f1d35');box(21,8,198*hp/(2*b.wing+b.coreMax),6,b.hard?'#ff8066':'#ffd865')
      box(46,16,148,13,'#0f1d35')
      c.fillStyle='#ffffff';c.font='bold 10px monospace';c.textAlign='center'
-     c.fillText(b.age<1.55?'BOSS  /  CHUẨN BỊ':(b.phase+'/3  '+(b.phase===3?'BẮN LÕI':'BẮN Ụ VÀNG')),120,26)
+     c.fillText(this.events.bossLabel?.(b)??(b.age<1.55?'BOSS  /  CHUẨN BỊ':(b.phase+'/3  '+(b.phase===3?'BẮN LÕI':'BẮN Ụ VÀNG'))),120,26)
    }
    for(const p of this.bullets){box(p.x-3,p.y-4,7,9,'#f14244');box(p.x-1,p.y-2,3,5,'#fff479')}
    if(b?.still>2.65){
