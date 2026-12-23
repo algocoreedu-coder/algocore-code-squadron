@@ -158,3 +158,98 @@ th{color:var(--muted);font-size:13px}
 @media(max-width:610px){.missions{grid-template-columns:1fr}.hero canvas{width:177%;height:65%;left:-62%}.hero{min-height:350px}.hero h1{margin-top:75px;font-size:36px}.hero-copy{padding:18px 15px}.card{gap:11px}.card .glyph{width:50px;height:50px}.titleline .row{gap:8px}.titleline .row select{font-size:13px}.navlink span{display:none}.runrow{padding:12px}.runrow .minor{margin-left:0}}
 @media(max-width:380px){.hero .actions button{font-size:12px}.navlink{font-size:12px}nav{gap:4px}.hero canvas{width:196%;left:-77%}.hero .kicker{font-size:9px}.hero .actions{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Pseudocode revision */
+.study{overflow-wrap:anywhere}
+.study h2,.study h3{margin:0;line-height:1.3}
+.study h3{font-size:19px}
+.study-intro,.lesson-columns,.topic-grid{display:grid;gap:16px;margin:16px 0 22px}
+.study-intro{grid-template-columns:2fr minmax(245px,1fr);align-items:center;padding:24px;gap:32px}
+.study-intro h2,.lesson-heading h2{font-size:clamp(24px,3vw,32px)}
+.study-intro p{max-width:62ch;margin:9px 0 18px}
+.study-totals{color:var(--muted);font-size:14px}
+.study-totals b{display:block;color:var(--mint);font-size:24px;line-height:1.2}
+.study-totals progress{display:block;accent-color:var(--mint);width:100%;height:14px;margin:8px 0}
+.study input{border:1px solid #3c5572;background:#091524;color:inherit;border-radius:8px;padding:10px 12px;min-width:0;max-width:100%;font-size:16px}
+.study input::placeholder{color:var(--muted)}
+#study-search{width:300px}
+.topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.topic{padding:17px;display:flex;flex-direction:column;gap:11px}
+.topic[hidden]{display:none}
+.topic .between{gap:5px;flex-wrap:wrap}
+.topic .actions{gap:7px;margin-top:auto}
+.topic .actions button{font-size:14px;padding:10px}
+.fly-theory{color:var(--mint);background:#153c43;border-color:#2b6265}
+.study-links{display:grid;gap:5px;margin-bottom:4px}
+.study-link{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;border-radius:7px;padding:10px;text-align:left;font-size:15px}
+.study-link span{font:600 14px var(--mono);color:var(--mint)}
+.study-link strong{font-weight:500}
+.lesson-heading{margin:20px 0}
+.lesson-heading span{color:var(--muted)}
+.lesson-columns{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
+.rules,.walkthrough{padding:22px}
+.rules ol{margin:16px 0;padding-left:24px}
+.rules li{padding-left:5px;margin:0 0 15px;line-height:1.63}
+.rules li::marker{color:var(--mint);font-weight:700}
+.rules .tip p{margin:3px 0}
+.rules>.minor{margin-bottom:0}
+.trace-controls,#pick-target{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.trace-controls:not(:empty){margin:14px 0}
+.trace-controls select{max-width:100%;min-height:42px}
+#target{width:98px;margin-left:4px;padding:8px}
+#trace-code{position:relative;padding:8px 0;max-height:360px;line-height:1.48;overscroll-behavior:contain}
+#trace-code>span{display:grid;grid-template-columns:2.4em minmax(0,1fr);padding:1px 8px 1px 0;border-left:3px solid transparent}
+#trace-code i{font-style:normal;user-select:none;text-align:right;color:#8faac8;margin-right:.85em}
+#trace-code code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:inherit}
+#trace-code .active{border-left-color:var(--mint);color:#e0fff6;background:#164946}
+#trace-code .active i{color:var(--mint)}
+#trace-grid table{table-layout:fixed;font-family:var(--mono);margin-bottom:12px}
+#trace-grid :is(td,th){text-align:center;padding:6px 0;border:1px solid #3c5572;font-size:14px}
+#trace-grid .focus-cell{background:#154b4b;color:var(--mint);box-shadow:inset 0 0 0 2px var(--mint);font-weight:bold}
+#trace-grid .excluded{color:#8096af;background:#0b192a;text-decoration:line-through}
+.trace-info{padding:12px 14px;background:#182f49;border-radius:9px;min-height:98px;line-height:1.5}
+#trace-state{display:block;font:600 15px/1.5 var(--mono);color:var(--mint);margin-bottom:3px}
+.trace-buttons{margin-top:14px;gap:5px}
+#trace-pos{font:14px var(--mono);color:var(--muted)}
+.related{margin-top:24px;border-top:1px solid var(--stroke);padding-top:18px}
+.study-prompt,.answers button{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.study-prompt{font-size:18px}
+.answers{display:grid;gap:9px;margin:15px 0}
+.answers button{display:flex;align-items:baseline;text-align:left;gap:12px;font-weight:500}
+.answers b{font:700 16px var(--mono);color:var(--muted)}
+.answers button:disabled{opacity:.67}
+.answers button.right,.answers button.wrong{opacity:1;color:var(--mint);border-color:currentColor;background:#113c40}
+.answers button.wrong{color:#ffb5a9;background:#3f2636}
+.answers .right b,.answers .wrong b{color:inherit}
+@media(max-width:1040px){.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:830px){
+ .lesson-columns,.study-intro{grid-template-columns:minmax(0,1fr)}
+ .study-intro{gap:20px}
+ .study-intro p{max-width:none}
+}
+@media(max-width:670px){
+ .topic-grid{grid-template-columns:minmax(0,1fr)}
+ .topic,.rules,.walkthrough,.study-intro{padding:15px}
+ #trace-code{max-height:265px;font-size:13px}
+ #trace-grid :is(th,td){font-size:13px}
+ .trace-info{padding:10px;font-size:15px}
+ .trace-buttons button{padding:10px;font-size:14px}
+ #study-search{width:100%}
+ .study-nav,.study .actions{gap:8px}
+ .study-nav button{flex:auto}
+ .study-prompt{font-size:16px}
+ .answers button{padding:11px 12px}
+}
+@media(max-width:365px){
+ .trace-buttons button{padding:10px 7px}
+ #trace-pos{font-size:12px}
+ #pick-target{gap:6px}
+ #target{width:76px}
+}
+.trace-hint{margin:5px 0 10px}
+.trace-log{margin-top:14px;border-top:1px solid var(--stroke)}
+.trace-log summary{padding:12px 0 4px;cursor:pointer;color:var(--mint);font-weight:600;font-size:14px}
+.trace-log td,.trace-log th{white-space:normal;overflow-wrap:anywhere;padding:8px 5px}
+.trace-log td{font-family:var(--mono)}
+.trace-log :is(td,th):nth-child(-n+2){width:45px;text-align:center}
+.trace-log tbody tr:last-child{background:#164946;color:var(--mint)}

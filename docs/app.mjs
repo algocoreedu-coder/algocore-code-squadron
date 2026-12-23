@@ -1,23 +1,63 @@
 import {createClassroom} from './classroom.mjs'
 import {missions,rounds,bonusStart,accepts} from './missions.mjs'
 import {panorama,sprite} from './art.mjs'
+import {units,newStudy,stats,studyCSV,studyUI} from './study.mjs'
 import {Flight} from './flight.mjs'
 const $=s=>document.querySelector(s), main=$('#main'), modal=$('#modal')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pad=i=>String(i).padStart(2,'0')
 const btn=(a,t,cls='',id='')=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+id+'">'+t+'</button>'
 const totalGaps=rounds.reduce((n,m)=>n+m.questions.length,0)
-const fresh=()=>({level:1,sound:false,tracks:rounds.map(()=>({done:[],first:[],draft:'',boss:false,pass:0,total:0}))})
+const study=studyUI({main,btn,esc,dialog,missions})
+const fresh=()=>({study:newStudy(),level:1,sound:false,tracks:rounds.map(()=>({done:[],first:[],draft:'',boss:false,pass:0,total:0}))})
 let data=fresh(), mode='home',id=0,session=null,flight=null,closeAction=null,timeToast,requests=0,soundContext
 const cache='algocore-code-squadron-0478-v1'
 try{
  const saved=JSON.parse(localStorage.getItem(cache))
  // Stable indices keep six-round saves, original lab drafts and first attempts intact.
  if(Array.isArray(saved?.tracks)&&saved.tracks.length<=rounds.length){
-   data={...data,...saved,tracks:data.tracks.map((t,i)=>({...t,...saved.tracks[i]}))}
+   const study=newStudy()
+   if(Array.isArray(saved.study?.tracks)){
+     const last=saved.study.last
+     if(Number.isInteger(last)&&last>=0&&last<units.length*2)study.last=last
+     for(const [i,t] of study.tracks.entries()){
+       const record=saved.study.tracks[i]
+       if(!record)continue
+       t.boss=record.boss===true
+       for(const key of ['first','done']){
+         if(Array.isArray(record[key]))t[key]=record[key].slice(0,units[i].questions.length).map(x=>typeof x==='boolean'?x:null)
+       }
+     }
+   }
+   data={...data,...saved,study,tracks:data.tracks.map((t,i)=>({...t,...saved.tracks[i]}))}
  }
 }catch{}
-function track(){return data.tracks[id]}
+function track(){return session?.theory?data.study.tracks[id]:data.tracks[id]}
+function subject(){return session?.theory?units[id]:rounds[id]}
+function library(n){
+ leave('#theory'+(n==null?'':'/'+pad(n+1)))
+ if(n==null){mode='study';study.overview(data.study)}
+ else {mode='lesson';data.study.last=n;save();study.lessonView(n)}
+}
+function studyAnswer(ok){
+ const s=session,t=track(),k=s.questions[s.n]
+ s.answered=true
+ if(t.first[k]==null)t.first[k]=ok
+ t.done[k]=ok
+ if(ok)reward()
+ else{s.streak=0;s.wrong.push(k)}
+ sound(ok?'correct':'bad')
+ save()
+ if(flight)hud()
+}
+function reward(){
+ session.first++
+ session.streak++
+ if(flight){
+   flight.power=Math.min(5,flight.power+1)
+   if(session.streak%5===0)flight.lives=Math.min(6,flight.lives+1)
+ }
+}
 function save(){try{localStorage.setItem(cache,JSON.stringify(data))}catch{toast('Trình duyệt không lưu được tiến độ. Hãy sao chép mã trước khi thoát.')}}
 function toast(s){clearTimeout(timeToast);$('#toast').textContent=s;timeToast=setTimeout(()=>$('#toast').textContent='',3300)}
 function sound(type){
@@ -50,7 +90,8 @@ function dialog(title,body,onClose=null){
 }
 function dismiss(){const handler=closeAction;close();handler?.()}
 modal.addEventListener('cancel',e=>{e.preventDefault();dismiss()})
-function leave(){
+function leave(route=''){
+ if(route!==location.hash&&(route||location.hash.startsWith('#theory')))history.replaceState(null,'',route||location.pathname+location.search)
  requests++;classroom.stop?.();close();flight?.destroy();flight=null;session=null;window.scrollTo(0,0)
 }
 const debrief=[
@@ -74,8 +115,8 @@ function home(){
  main.innerHTML=`<section class="hero"><canvas aria-hidden="true" id="sky"></canvas><div class="hero-copy">
    <div class="kicker">IGCSE &nbsp; / &nbsp; PAPER 2 &nbsp; • &nbsp; ALGORITHMS</div>
    <h1>CODE <em>SQUADRON</em></h1>
-   <p>12 chặng · ${totalGaps} câu điền mã · ${missions.length} bài tự viết. Bay ôn 30 phút qua 4 chặng đầu hoặc chọn chặng để luyện riêng.</p>
-   <div class="actions">${btn('campaign','▶ &nbsp; '+(target?'Tiếp chặng '+pad(target+1):'Bay ôn 30 phút'),'primary',target)}${btn('extra','Chặng 07–12 ↓')}${btn('choose','&lt;/&gt; &nbsp; Tự viết mã')}</div>
+   <p>Ôn pseudocode từ cơ bản đến mảng 2D. Học 24 bài lý thuyết, luyện ${totalGaps} câu điền mã và tự viết ${missions.length} chương trình.</p>
+   <div class="actions">${btn('study','Ôn lý thuyết','primary')}${btn('campaign','▶ &nbsp; '+(target?'Tiếp chặng '+pad(target+1):'Bay ôn 30 phút'),'',target)}${btn('extra','Chặng 07–12 ↓')}${btn('choose','&lt;/&gt; &nbsp; Tự viết mã')}</div>
  </div></section>
  <div class="titleline"><div class="row"><h2>Chọn nhiệm vụ</h2><span class="subtle">${data.tracks.reduce((a,t)=>a+count(t),0)} / ${totalGaps} câu</span></div>
  <div class="row"><label for="level" class="minor">Độ khó khi bay</label><select id="level">${['Luyện tập','Tiêu chuẩn','Thử thách'].map((s,k)=>'<option value="'+k+'" '+(data.level===k?'selected':'')+'>'+s+'</option>').join('')}</select></div></div>
@@ -101,7 +142,7 @@ function home(){
 function help(){
  const resume=flight?.live
  if(resume)flight.freeze()
- dialog('Cách chơi',`<p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Chặng 05–06 dành cho tìm kiếm nhị phân và bảng điểm. Chặng 07–12 có sáu tình huống mới. Bấm ▶ ở chặng 07 để bay liên tiếp qua nhóm này hoặc chọn Điền mã để ôn trực tiếp. Mỗi chặng có đề tự viết riêng. Chọn Tự viết mã để làm bài và kiểm tra trên máy hoặc chấm bằng AI qua mã lớp.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
+ dialog('Cách chơi',`<p><b>Ôn lý thuyết</b> gồm 24 bài và 72 câu trắc nghiệm riêng. Chọn bài để chạy ví dụ từng bước rồi tự kiểm tra 3 câu. Mỗi chặng ghép hai bài thành 6 câu. Khi bay, trả lời đúng để nâng hỏa lực. Có thể quay lại các câu sai trong mục lục.</p><p><b>Bay ôn 30 phút</b> &nbsp; Lộ trình gợi ý cho lớp 1:1. Bốn chặng đầu, mỗi chặng 6 câu và một boss. Đồng hồ chỉ giúp theo dõi thời gian, không tự nộp bài. Chặng 05–06 dành cho tìm kiếm nhị phân và bảng điểm. Chặng 07–12 có sáu tình huống mới. Bấm ▶ ở chặng 07 để bay liên tiếp qua nhóm này hoặc chọn Điền mã để ôn trực tiếp. Mỗi chặng có đề tự viết riêng. Chọn Tự viết mã để làm bài và kiểm tra trên máy hoặc chấm bằng AI qua mã lớp.</p><p>Gợi ý mỗi chặng 5 phút bay và điền mã, 2 phút giải thích sau boss. Dành 2 phút cuối xem kết quả. Tổng thời gian dự kiến 30 phút.</p>
  <p><b>Lái máy bay</b> bằng phím mũi tên, WASD hoặc kéo trên vùng biển. Game tự bắn, có thể tắt và giữ Space. P hoặc Esc để tạm dừng. Nhặt dấu + để mở câu hỏi. Nếu bỏ lỡ, game vẫn dừng để ôn.</p>
  <p>Mỗi câu đúng lần đầu nâng thêm một luồng đạn, tối đa 5. Đúng 5 câu liên tiếp thêm một mạng. Trúng đạn mất một mạng và trở lại 1 luồng. Đạt ít nhất 5/6 lần đầu sẽ gặp boss tiêu chuẩn. Có thể đấu lại boss mà không mất bài làm.</p>
  <p><b>Đấu boss</b> &nbsp; Phá cả hai ụ súng màu vàng ở cánh để mở khóa lõi. Khi hai dấu ngắm màu cam xuất hiện cạnh máy bay, hãy đổi vị trí. Từ chặng 3, khi thấy vạch đứt và dấu chấm than, hãy bay ngang ra khỏi vùng ngắm trước khi tia đỏ bắn xuống.</p>
@@ -115,7 +156,11 @@ function choose(){
 function report(){
  const resume=flight?.live
  if(resume)flight.freeze()
- dialog('Kết quả luyện tập',`<p class="minor">Trên trình duyệt này · Cột “Lần đầu” ghi số câu đúng ngay lần thử đầu tiên. Cột “Đã giải” tính cả các câu đã sửa.</p>
+ const review=stats(data.study)
+ dialog('Kết quả luyện tập',`<h3>Lý thuyết pseudocode</h3>
+ <p>${review.score}/${review.total} câu đúng ở lần trả lời gần nhất · ${review.weak} câu cần ôn · ${review.boss}/12 boss</p>
+ <div class="actions">${btn('study','Ôn lý thuyết','mini')}${btn('studyCSV','CSV lý thuyết','mini')}</div>
+ <hr><h3>Điền mã và tự viết</h3><p class="minor">Trên trình duyệt này · Cột “Lần đầu” ghi số câu đúng ngay lần thử đầu tiên. Cột “Đã giải” tính cả các câu đã sửa.</p>
  <div class="data"><table><thead><tr><th>Chặng</th><th>Lần đầu</th><th>Đã giải</th><th>Test mã</th><th>Boss</th></tr></thead><tbody>${data.tracks.map((t,i)=>'<tr><td>'+rounds[i].title+'</td><td>'+first(t)+'/6</td><td>'+count(t)+'/6</td><td>'+(t.total?t.pass+'/'+t.total:'—')+'</td><td>'+(t.boss?'★':'—')+'</td></tr>').join('')}</tbody></table></div>
  <p class="minor">Chọn một nội dung để luyện lại các câu đã sai hoặc chưa làm.</p>
  <div class="actions">${rounds.map((m,i)=>data.tracks[i].first.some(v=>v===false)||count(data.tracks[i])<6?btn('review',m.topic,'mini',i):'').join('')||'Đã giải đủ '+totalGaps+' câu.'}</div>
@@ -123,8 +168,11 @@ function report(){
 }
 function download(){
  const csv=['Mission,First try correct,Attempted,Completed,Tests passed,Total tests,Boss cleared,Questions to revisit',...data.tracks.map((t,i)=>[rounds[i].title,first(t),t.first.filter(x=>x!=null).length,count(t),t.pass,t.total,t.boss,rounds[i].questions.map((q,k)=>t.first[k]!==true?k+1:'').filter(Boolean).join(' ')].join(','))].join('\r\n')
+ downloadCSV(csv,'Code-Squadron.csv')
+}
+function downloadCSV(csv,name){
  const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));link.download='Code-Squadron.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ link.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 function brief(m){
  return `<section lang="en" class="brief panel"><div class="between"><div class="kicker">${m.group} · ${m.marks?m.marks+' marks':'Practice Q'+pad(id+1)}</div><span class="subtle">1-based</span></div>
@@ -201,11 +249,23 @@ const elapsed=()=>{
 setInterval(()=>{if(session&&$('#time'))$('#time').textContent=elapsed()},500)
 function start(index,kind,carry=null){
  leave();id=index;mode=kind
- const quiz=kind==='practice'||kind==='review'
- session={questions:rounds[id].questions.map((_,i)=>i).filter(i=>kind!=='review'||track().first[i]!==true||!track().done[i]),
+ const theory=kind.startsWith('theory')
+ const onlyLesson=kind==='theoryCheck'?id:null
+ if(onlyLesson!=null)id=Math.floor(onlyLesson/2)
+ const m=theory?units[id]:rounds[id]
+ const quiz=theory?kind!=='theoryFly':kind==='practice'||kind==='review'
+ const questions=m.questions.map((_,i)=>i).filter(i=>{
+   if(onlyLesson!=null)return m.questions[i].lesson===onlyLesson
+   if(kind==='theoryWrong')return data.study.tracks[id].done[i]===false
+   return kind!=='review'||track().first[i]!==true||!track().done[i]
+ })
+ session={questions,theory,
    n:0,first:0,streak:carry?.streak||0,wrong:[],errors:0,assisted:false,answered:false,quiz,start:carry?.start||Date.now()}
  if(!session.questions.length)session.questions=[0,1,2,3,4,5]
- const m=rounds[id]
+ if(quiz&&theory){
+   main.innerHTML='<div class="panel rules"><h2>'+esc(m.title)+'</h2><p>'+esc(m.topic)+'</p></div>'
+   question();return
+ }
  if(quiz){
    main.innerHTML='<div class="titleline"><h2>'+esc(m.title)+'</h2>'+btn('home','Chọn chặng')+'</div><section lang="en" class="brief panel"><p>'+esc(m.story)+'</p><pre>'+esc(m.sample)+'</pre></section>'
    question();return
@@ -213,8 +273,8 @@ function start(index,kind,carry=null){
  main.innerHTML=`<section class="flight"><div class="playbox"><div id="hud"></div><canvas id="game" width="240" height="360" tabindex="0" aria-label="Vùng bay. Dùng phím mũi tên hoặc kéo. P để tạm dừng."></canvas></div>
  <aside class="panel side"><span class="kicker">Chặng ${pad(id+1)} &nbsp; / &nbsp; ${m.group}${kind==='campaign'?' · 30 PHÚT':''}</span><h2>${m.title}</h2>
  <div id="flightInfo"></div>
- <p class="minor">Lái bằng mũi tên, WASD hoặc kéo. Đổi hướng để né đạn ngắm. Nhặt dấu <b class="good">+</b> để điền mã. Giữ Space khi tắt tự bắn.</p>
- <div class="actions">${btn('skip','Mở câu tiếp','primary')}${btn('auto','Tự bắn ✓')}${btn('home','Thoát')}</div>
+ <p class="minor">Lái bằng mũi tên, WASD hoặc kéo. Đổi hướng để né đạn ngắm. Nhặt dấu <b class="good">+</b> để ${theory?'trả lời câu lý thuyết':'điền mã'}. Giữ Space khi tắt tự bắn.</p>
+ <div class="actions">${btn('skip','Mở câu tiếp','primary')}${btn('auto','Tự bắn ✓')}${btn(theory?'study':'home','Thoát')}</div>
  </aside></section>`
  flight=new Flight($('#game'),m.rank??id,data.level,{hud,sound,quiz:question,win,lose,pause},carry||{})
  hud();$('#game').focus({preventScroll:true})
@@ -224,20 +284,21 @@ function hud(){
  if(!flight)return
  const b=flight.boss
  $('#hud').innerHTML='<span class="hearts" aria-label="'+flight.lives+' mạng">'+'♥'.repeat(flight.lives)+'</span><span>⚡ ×'+flight.power+'</span><span id="time" class="timer">'+elapsed()+'</span>'+btn('pause','Ⅱ')
- $('#flightInfo').innerHTML='<div class="between"><b>'+(b?(b.hard?'Boss nâng cao':'Boss tiêu chuẩn'):'Điền mã '+session.n+'/6')+'</b><span class="good">'+session.first+' đúng lần đầu</span></div><p>'+rounds[id].topic+'</p>'+segments(track())+'<hr><div class="minor">Chuỗi đúng '+session.streak+' &nbsp; / &nbsp; 5 câu thêm một mạng</div>'
+ $('#flightInfo').innerHTML='<div class="between"><b>'+(b?(b.hard?'Boss nâng cao':'Boss tiêu chuẩn'):(session.theory?'Lý thuyết ':'Điền mã ')+session.n+'/6')+'</b><span class="good">'+session.first+' đúng lần đầu</span></div><p>'+subject().topic+'</p>'+segments(track())+'<hr><div class="minor">Chuỗi đúng '+session.streak+' &nbsp; / &nbsp; 5 câu thêm một mạng</div>'
  if(b)$('#flightInfo').innerHTML+='<p class="good">Pha '+b.phase+'/3 · '+(b.phase===3?'Lõi đã mở':b.phase===2?'Bắn ụ vàng còn lại':'Phá hai ụ vàng ở cánh')+'</p>'
  $('[data-act="skip"]').hidden=!!b
 }
 function pause(){
  if(!flight?.live)return
  flight.freeze()
- dialog('Tạm dừng','<p>'+rounds[id].title+' · '+elapsed()+'</p><div class="actions">'+btn('resume','Bay tiếp','primary')+btn('home','Về căn cứ')+'</div>',()=>flight?.resume())
+ dialog('Tạm dừng','<p>'+subject().title+' · '+elapsed()+'</p><div class="actions">'+btn('resume','Bay tiếp','primary')+btn('home','Về căn cứ')+'</div>',()=>flight?.resume())
 }
-function current(){return rounds[id].questions[session.questions[session.n]]}
+function current(){return subject().questions[session.questions[session.n]]}
 function question(){
  flight?.freeze();sound('get')
- const s=session,q=current(),m=rounds[id]
+ const s=session,q=current(),m=subject()
  s.errors=0;s.answered=false;s.assisted=false
+ if(s.theory){study.quiz(s,q,studyAnswer,exitQuiz);return}
  const [a,b]=q.code.split('_')
  dialog(m.title,`<div class="between"><span class="kicker">Câu ${s.n+1} / ${s.questions.length}</span><span class="minor">Mảng từ 1</span></div>
  <div class="given"><b class="kicker">Dữ kiện</b><div id="given" lang="en">${esc(q.given)}</div></div>
@@ -250,6 +311,10 @@ function question(){
  $('#blank').focus()
 }
 function exitQuiz(){
+ if(session.theory){
+   dialog('Rời câu hỏi?',`<p>Đáp án đã chọn được lưu trên máy.</p><div class="actions">${btn('backQuiz','Tiếp tục','primary')}${btn('study','Mục lục')}</div>`,()=>backQuiz())
+   return
+ }
  dialog('Rời câu hỏi?',`<p>Các câu đã làm được lưu trên máy. Lần bay mới bắt đầu lại từ đầu chặng.</p><div class="actions">${btn('backQuiz','Tiếp tục','primary')}${btn('home','Về căn cứ')}</div>`,()=>backQuiz())
 }
 function backQuiz(){
@@ -264,8 +329,7 @@ function answer(show){
  if(!s.errors){
    if(t.first[k]==null)t.first[k]=ok
    if(ok){
-     s.first++;s.streak++
-     if(flight){flight.power=Math.min(5,flight.power+1);if(s.streak%5===0)flight.lives=Math.min(6,flight.lives+1)}
+     reward()
    }else{s.streak=0;s.wrong.push(k)}
  }
  if(!ok&&!show){
@@ -289,7 +353,7 @@ function nextQuestion(){
    if(!flight){summary(false);return}
    const hard=session.first<5
    const begin=()=>{flight.bossStart(hard);$('#game').focus({preventScroll:true})}
-   dialog('Đối đầu boss',`<p>Bạn đúng ${session.first}/6 câu ngay lần đầu. Boss ${hard?'nâng cao':'tiêu chuẩn'} đang chờ. Bắn lần lượt hai ụ vàng ở cánh rồi ngắm lõi giữa. Mỗi ụ bị phá sẽ làm boss đổi cách tấn công.</p><p>${id>=2?'Khi thấy vạch đứt dọc có dấu !, bay sang bên trước khi tia đỏ bắn xuống.':'Đạn đỏ ngắm vào vị trí vừa đứng. Đổi hướng sau mỗi loạt bắn.'}</p><div class="actions">${btn('boss','Vào trận','primary')}${btn('home','Về căn cứ')}</div>`,begin)
+   dialog('Đối đầu boss',`<p>Bạn đúng ${session.first}/6 câu ngay lần đầu. Boss ${hard?'nâng cao':'tiêu chuẩn'} đang chờ. Bắn lần lượt hai ụ vàng ở cánh rồi ngắm lõi giữa. Mỗi ụ bị phá sẽ làm boss đổi cách tấn công.</p><p>${(subject().rank??id)>=2?'Khi thấy vạch đứt dọc có dấu !, bay sang bên trước khi tia đỏ bắn xuống.':'Đạn đỏ ngắm vào vị trí vừa đứng. Đổi hướng sau mỗi loạt bắn.'}</p><div class="actions">${btn('boss','Vào trận','primary')}${btn('home','Về căn cứ')}</div>`,begin)
  }else if(flight){hud();flight.afterQuiz(session.n);$('#game').focus({preventScroll:true})}
  else question()
 }
@@ -305,6 +369,7 @@ function win(){
  track().boss=true;save();sound('win');summary(true)
 }
 function summary(won){
+ if(session.theory){study.result(id,session,track(),won,()=>library());return}
  const s=session,m=rounds[id],follow=mode==='fly'&&id>=bonusStart&&id+1<rounds.length
  const next=mode==='campaign'&&id<3||follow
  const nextGap=mode==='practice'&&id+1<rounds.length
@@ -322,6 +387,10 @@ document.addEventListener('click',e=>{
  if(!b)return
  const a=b.dataset.act,i=Number(b.dataset.id)
  if(a==='home')home()
+ if(a==='study')library()
+ if(a==='lesson')library(i)
+ if(a==='studyCSV')downloadCSV(studyCSV(data.study),'Code-Squadron-Theory.csv')
+ if(['theoryCheck','theoryFly','theoryQuiz','theoryWrong'].includes(a))start(i,a)
  if(a==='lab')lab(i)
  if(a==='choose')choose()
  if(a==='extra'){$('#extra').focus();$('#extra').scrollIntoView({block:'start'})}
@@ -348,4 +417,11 @@ document.addEventListener('click',e=>{
  if(a==='advance')start(id+1,mode,{streak:session.streak,lives:flight.lives,power:flight.power,start:session.start})
 })
 audioLabel()
-home()
+function openRoute(){
+ const lesson=location.hash.match(/^#theory\/(\d{1,2})$/)
+ if(lesson&&Number(lesson[1])>=1&&Number(lesson[1])<=units.length*2)library(Number(lesson[1])-1)
+ else if(location.hash==='#theory')library()
+ else home()
+}
+window.addEventListener('hashchange',openRoute)
+openRoute()

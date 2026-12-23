@@ -4,6 +4,7 @@
 
 Game ôn Cambridge IGCSE Computer Science 0478 Paper 2 trên máy tính và điện thoại. Đề bằng tiếng Anh, hướng dẫn và phản hồi bằng tiếng Việt. Nội dung luyện tập độc lập của AlgoCore.
 
+- **[Ôn lý thuyết](https://algocoreedu-coder.github.io/algocore-code-squadron/#theory)** gồm 24 bài, 12 chặng và 72 câu trắc nghiệm tiếng Anh. Các bài đi từ biến, điều kiện, vòng lặp tới thuật toán trên mảng một chiều và hai chiều. Tìm kiếm nhị phân là phần mở rộng. Mỗi bài có ví dụ chạy từng bước, bảng truy vết, giải thích tiếng Việt và ba câu tự kiểm tra. Chọn **Bay ôn** để trả lời sáu câu và đấu boss. Trong **Kết quả**, chọn **CSV lý thuyết** để lưu tiến độ riêng. Phần này chấm trên trình duyệt.
 - **Bay ôn 30 phút** gồm bốn chặng chính. Lái bằng phím mũi tên, WASD hoặc kéo trên màn hình. Nhặt dấu cộng để điền khuyết. Chặng 05–06 ôn tìm kiếm nhị phân và mảng hai chiều.
 - **Đấu boss** bằng cách phá hai ụ vàng trên cánh rồi bắn vào lõi giữa. Đổi hướng khi thấy dấu ngắm màu cam. Từ chặng 3, bay ra khỏi làn có vạch đứt và dấu chấm than để né tia đỏ. Ở pha cuối của chặng 5 và 6, hãy chú ý cả hai làn.
 - **Điền mã** gồm 72 câu trong 12 chặng. Mỗi câu hiển thị dữ kiện ngay trên đoạn mã. Đọc gợi ý khi sai và thử lại trước khi xem lời giải. Trong **Kết quả**, chọn chủ đề để ôn lại các câu sai hoặc chưa làm.
